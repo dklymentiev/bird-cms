@@ -58,9 +58,9 @@ export BIRD_SITES="/srv/sites/site-a.example \
                    /srv/sites/site-c.example \
                    /srv/sites/klymentiev.com \
                    /srv/sites/site-b.example \
-                   /srv/sites/husky.generic-app.com \
+                   /srv/sites/landing.example \
                    /srv/sites/bird-cms.com"
-export BIRD_CANARY="/srv/sites/husky.generic-app.com"
+export BIRD_CANARY="/srv/sites/landing.example"
 ```
 
 Set these once in `~/.bashrc` (or `/etc/environment` if you want them

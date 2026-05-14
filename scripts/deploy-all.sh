@@ -20,9 +20,9 @@
 #                      /srv/sites/site-c.example \
 #                      /srv/sites/klymentiev.com \
 #                      /srv/sites/site-b.example \
-#                      /srv/sites/husky.generic-app.com \
+#                      /srv/sites/landing.example \
 #                      /srv/sites/bird-cms.com"
-#   export BIRD_CANARY="/srv/sites/husky.generic-app.com"
+#   export BIRD_CANARY="/srv/sites/landing.example"
 #   bash scripts/deploy-all.sh 3.1.6
 
 set -euo pipefail
