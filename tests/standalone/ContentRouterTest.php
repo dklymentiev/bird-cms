@@ -37,6 +37,13 @@ final class FakeRepo implements ContentRepositoryInterface
     public function find(string $slug): ?array { return $this->findByParams(['slug' => $slug]); }
 }
 
+// Records the source path it was constructed with -- used by Test 7 to
+// prove getRepository() keys its cache on class + source, not class alone.
+final class PathRepo
+{
+    public function __construct(public string $path) {}
+}
+
 $failures = [];
 $pass = 0;
 
@@ -67,7 +74,7 @@ $router = new ContentRouter($config);
 $rc = new ReflectionClass($router);
 $prop = $rc->getProperty('repositories');
 $prop->setAccessible(true);
-$prop->setValue($router, [FakeRepo::class => $repo]);
+$prop->setValue($router, [FakeRepo::class . '|unused' => $repo]);
 
 // Test 1: short URL still matches when subcategory absent
 {
@@ -120,7 +127,7 @@ $prop->setValue($router, [FakeRepo::class => $repo]);
     $rc2 = new ReflectionClass($router2);
     $p2 = $rc2->getProperty('repositories');
     $p2->setAccessible(true);
-    $p2->setValue($router2, [FakeRepo::class => $repo2]);
+    $p2->setValue($router2, [FakeRepo::class . '|unused' => $repo2]);
 
     $r = $router2->match('/pages/about');
     ok($r !== null && ($r['item']['slug'] ?? '') === 'about', 'T6: legacy pattern unchanged', $failures, $pass);
@@ -128,6 +135,31 @@ $prop->setValue($router, [FakeRepo::class => $repo]);
     $urls = $router2->allUrls('https://example.com');
     ok(in_array('https://example.com/pages/about', array_column($urls, 'loc'), true),
         'T6: legacy allUrls unchanged', $failures, $pass);
+}
+
+// Test 7: repository cache keyed by class + source, not class alone.
+// Regression: `pages` and `tools` both use PageRepository but point at
+// different source dirs. Keying the cache on class alone let whichever
+// type resolved first win the slot and serve the other directory.
+{
+    $cfgTools = ['repository' => PathRepo::class, 'source' => 'content/tools'];
+    $cfgPages = ['repository' => PathRepo::class, 'source' => 'content/pages'];
+    $router7  = new ContentRouter(['types' => ['tools' => $cfgTools, 'pages' => $cfgPages]]);
+
+    $m = (new ReflectionClass($router7))->getMethod('getRepository');
+    $m->setAccessible(true);
+
+    $toolsRepo = $m->invoke($router7, $cfgTools);
+    $pagesRepo = $m->invoke($router7, $cfgPages);
+
+    ok($toolsRepo !== $pagesRepo,
+        'T7: same class + different source -> distinct repo instances', $failures, $pass);
+    ok(str_ends_with($toolsRepo->path, 'content/tools'),
+        'T7: tools repo bound to content/tools', $failures, $pass);
+    ok(str_ends_with($pagesRepo->path, 'content/pages'),
+        'T7: pages repo bound to content/pages', $failures, $pass);
+    ok($toolsRepo === $m->invoke($router7, $cfgTools),
+        'T7: repeated lookup hits the cache', $failures, $pass);
 }
 
 echo "ContentRouter tests: $pass passed, " . count($failures) . " failed\n";

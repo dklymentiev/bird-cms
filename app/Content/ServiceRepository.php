@@ -166,32 +166,61 @@ final class ServiceRepository implements ContentRepositoryInterface
     }
 
     /**
-     * Get all services as a flat list, residential first then commercial.
+     * Discover service-type subdirectories under the services dir.
+     *
+     * Replaces the former hardcoded residential/commercial pair: a site
+     * defines its service taxonomy purely by folder names under
+     * content/services/ (residential, commercial, ai, automation, ...).
+     * Returned in alphabetical order for a deterministic result.
+     *
+     * @return list<string>
+     */
+    private function discoverTypes(): array
+    {
+        $dirs = glob($this->servicesDir . '/*', GLOB_ONLYDIR);
+        if ($dirs === false) {
+            return [];
+        }
+
+        $types = array_map('basename', $dirs);
+        sort($types);
+
+        return $types;
+    }
+
+    /**
+     * Get all services as a flat list, grouped by type in alphabetical
+     * type order.
      *
      * Each record carries its own 'type' field, so consumers needing the
      * grouped shape can re-bucket via array_filter on $service['type'].
      */
     public function all(): array
     {
-        return array_merge(
-            array_values($this->residential()),
-            array_values($this->commercial()),
-        );
+        $services = [];
+        foreach ($this->discoverTypes() as $type) {
+            $services = array_merge($services, array_values($this->byType($type)));
+        }
+
+        return $services;
     }
 
     /**
-     * Get all services grouped by type. Convenience for views/controllers
-     * that want the legacy ['residential' => [...], 'commercial' => [...]]
-     * shape without rebucketing manually.
+     * Get all services grouped by type, e.g.
+     * ['commercial' => [...], 'residential' => [...]]. Type keys are
+     * discovered from disk, so any taxonomy works — not just the legacy
+     * residential/commercial pair.
      *
-     * @return array{residential: array, commercial: array}
+     * @return array<string, array>
      */
     public function allGrouped(): array
     {
-        return [
-            'residential' => $this->residential(),
-            'commercial' => $this->commercial(),
-        ];
+        $grouped = [];
+        foreach ($this->discoverTypes() as $type) {
+            $grouped[$type] = $this->byType($type);
+        }
+
+        return $grouped;
     }
 
     public function findByParams(array $params): ?array

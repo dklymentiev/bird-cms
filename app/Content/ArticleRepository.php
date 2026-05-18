@@ -95,11 +95,16 @@ final class ArticleRepository implements ContentRepositoryInterface
                 continue;
             }
             $articleSub = $article['subcategory'] ?? null;
-            // URL without subcategory must not reach a nested article -- a
-            // /services/agent-dev request should 404 if the article actually
-            // lives at /services/ai/agent-dev. Forces a canonical URL per
-            // article instead of two paths to the same content.
-            if ($subcategory === null && !empty($articleSub)) {
+            // A subcategory-less URL must not reach an article whose
+            // subcategory is a real directory segment -- /services/agent-dev
+            // should 404 if the article lives at /services/ai/agent-dev.
+            // But an article stored flat ({category}/{slug}) whose subcategory
+            // is only a meta-level grouping label has no such path segment:
+            // its canonical URL IS /{category}/{slug}, so it must still
+            // resolve here (subcategory_in_path = false).
+            if ($subcategory === null
+                && !empty($articleSub)
+                && !empty($article['subcategory_in_path'])) {
                 continue;
             }
             if ($subcategory !== null && $articleSub !== $subcategory) {
@@ -154,6 +159,11 @@ final class ArticleRepository implements ContentRepositoryInterface
         // articles ship it explicitly; others rely on filename inference.
         // Keeping it in the meta makes round-tripping unambiguous.
         $meta['slug'] = $slug;
+
+        // A save is a content change: stamp updated: so the sitemap emits a
+        // fresh <lastmod> and signals search engines to recrawl. The publish
+        // date: field is left untouched.
+        $meta['updated'] = date('Y-m-d');
 
         $bundleIndex = $this->articlesDir . '/' . $category . '/' . $slug . '/index.md';
         $bundleMeta  = $this->articlesDir . '/' . $category . '/' . $slug . '/meta.yaml';
@@ -527,7 +537,9 @@ final class ArticleRepository implements ContentRepositoryInterface
             'description' => $meta['description'] ?? '',
             'category' => $articleCategory,
             'subcategory' => $subcategory,
+            'subcategory_in_path' => false,
             'date' => $meta['date'] ?? null,
+            'updated' => $meta['updated'] ?? null,
             'tags' => $tags,
             'type' => $type,
             'status' => $status,
@@ -648,7 +660,9 @@ final class ArticleRepository implements ContentRepositoryInterface
             'description' => $meta['description'] ?? '',
             'category' => $articleCategory,
             'subcategory' => $subcategory,
+            'subcategory_in_path' => $nested,
             'date' => $meta['date'] ?? null,
+            'updated' => $meta['updated'] ?? null,
             'tags' => $tags,
             'type' => $type,
             'status' => $status,

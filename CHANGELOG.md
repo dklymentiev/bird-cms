@@ -4,6 +4,99 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 [Keep a Changelog](https://keepachangelog.com/), versioning follows
 [SemVer](https://semver.org/).
 
+## [3.3.4] - 2026-05-18
+
+Engine: repository cache no longer collides when two content types share a
+repository class.
+
+### Fixed
+
+- `ContentRouter::getRepository()` keyed its repository cache on the
+  repository class name alone. When two content types share a repository
+  class but read different source directories -- `pages` and `tools`, both
+  backed by `PageRepository` -- whichever type resolved first won the cache
+  slot; the second reused that instance and read the wrong directory. Tools
+  surfaced as root-level URLs (`/password-generator`) while real pages
+  404ed, and the sitemap swapped the two symmetrically. The cache is now
+  keyed on class + source path. Latent for any site whose `content.php`
+  puts a single type on `PageRepository` (the default); triggered the
+  first time a second type is added on a shared repository class.
+
+## [3.3.3] - 2026-05-17
+
+Engine: corrects the v3.3.2 sitemap index_url guard.
+
+### Fixed
+
+- `ContentRouter::allUrls()` now decides whether to emit a content type's
+  static `index_url` by checking the type's source directory on the
+  filesystem, not via `getAllItems()`. `getAllItems()` does not enumerate
+  every site-local repository (e.g. a custom `WorkRepository`), so v3.3.2
+  wrongly dropped valid index URLs such as `/work` from the sitemap. The
+  index URL is emitted when the source directory exists and is non-empty.
+
+## [3.3.2] - 2026-05-17
+
+Engine: three pre-existing sitemap / routing / parser bug fixes.
+
+### Fixed
+
+- `ContentRouter::allUrls()` no longer emits a content type's static
+  `index_url` when that type has zero items. A site inheriting a default
+  type it ships no content for (e.g. `projects`/`areas`) was advertising a
+  dead `/projects` or `/areas` URL in its sitemap, which then failed the
+  post-update audit.
+- `ArticleRepository::find()` again resolves an article stored flat
+  (`{category}/{slug}`) whose `subcategory:` is only a meta grouping label,
+  from its flat `/{category}/{slug}` URL. Engine 3.2.0 made every
+  subcategory article 404 from a subcategory-less URL; that guard is now
+  scoped via `subcategory_in_path` to articles whose subcategory is a real
+  directory segment, so genuinely nested articles still 404 there.
+- `FrontMatter::parse()` (hand-rolled fallback parser, used when the PHP
+  `yaml` extension is absent) now parses inline flow sequences: `faq: []`
+  becomes an empty array instead of the string `"[]"`, which crashed
+  `SchemaGenerator::buildFAQSchema()` with a TypeError (HTTP 500).
+
+## [3.3.1] - 2026-05-17
+
+Engine: sitemap `<lastmod>` now reflects content edits, not just the
+original publish date.
+
+### Fixed
+
+- `ContentRouter::allUrls()` `lastmod` precedence is now
+  `lastmod ?? updated ?? date ?? today`. Previously `date` was checked
+  before `updated`, so a populated `date:` always shadowed `updated:` --
+  the field was effectively dead.
+- `ArticleRepository::mapArticle()` / `::mapBundle()` now expose `updated`
+  at the top level of the article array. Previously only `date` was
+  surfaced, so `ContentRouter` had no `updated` value to read.
+
+### Changed
+
+- `ArticleRepository::save()` auto-stamps `updated: <today>` on every
+  write, so admin/MCP edits bump `<lastmod>` with no manual metadata. The
+  publish `date:` field is left untouched.
+
+## [3.3.0] - 2026-05-17
+
+Engine: `ServiceRepository` no longer hardcodes the `residential`/`commercial`
+service taxonomy. A site can now define any service types purely by folder
+names under `content/services/`.
+
+### Changed
+
+- `ServiceRepository::all()` and `::allGrouped()` now discover service-type
+  subdirectories from disk (new private `discoverTypes()`) instead of calling
+  the hardcoded `residential()` + `commercial()` pair. Sites with other
+  taxonomies (e.g. `ai`, `automation`, `data`) are now fully supported.
+- Behaviour delta for existing two-type sites: `all()` (flat list) and
+  `allGrouped()` (keyed) now order types alphabetically — for a
+  residential/commercial site that means `commercial` before `residential`.
+  Keyed consumers of `allGrouped()` are unaffected; verify any view that
+  iterates the flat `all()` list in display order.
+- `residential()` / `commercial()` convenience methods are kept unchanged.
+
 ## [3.2.1] - 2026-05-14
 
 Docs: two new site-pattern recipes + agent-facing pointer in the main

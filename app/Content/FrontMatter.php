@@ -346,6 +346,21 @@ final class FrontMatter
             }
         }
 
+        // Inline flow sequence: [] -> empty array, [a, b, c] -> list. The
+        // hand-rolled parser already handles inline {..} maps; the matching
+        // [..] case was missing, so `faq: []` parsed as the string "[]" and
+        // crashed array-typed consumers (SchemaGenerator::buildFAQSchema).
+        if (strlen($value) >= 2 && $value[0] === '[' && substr($value, -1) === ']') {
+            $inner = trim(substr($value, 1, -1));
+            if ($inner === '') {
+                return [];
+            }
+            return array_map(
+                [self::class, 'castValue'],
+                array_map('trim', explode(',', $inner))
+            );
+        }
+
         if (strtolower($value) === 'true') {
             return true;
         }

@@ -167,23 +167,46 @@ class ContentRouter
     }
 
     /**
-     * Get or create repository instance
+     * Get or create repository instance.
+     *
+     * Cached by class AND source path: two content types may share a
+     * repository class (e.g. `pages` and `tools` both use PageRepository)
+     * but point at different source directories. Keying on class alone
+     * lets whichever type is resolved first win the cache slot and serve
+     * the other type's directory -- silently routing one type's items
+     * under the other's URLs (and swapping them in the sitemap).
      */
     private function getRepository(array $config): object
     {
-        $class = $config['repository'];
+        $class  = $config['repository'];
+        $source = $config['source'] ?? '';
+        $key    = $class . '|' . $source;
 
-        if (!isset($this->repositories[$class])) {
-            $sourcePath = $this->resolveSourcePath($config['source']);
-            $this->repositories[$class] = new $class($sourcePath);
+        if (!isset($this->repositories[$key])) {
+            $sourcePath = $this->resolveSourcePath($source);
+            $this->repositories[$key] = new $class($sourcePath);
         }
 
-        return $this->repositories[$class];
+        return $this->repositories[$key];
     }
 
     /**
      * Resolve source path relative to site root
      */
+    /**
+     * Whether a content type's source directory exists and holds at least
+     * one entry. Keeps a type's static index URL out of the sitemap when
+     * the site ships no content of that type.
+     */
+    private function sourceHasContent(array $config): bool
+    {
+        if (empty($config['source'])) {
+            return false;
+        }
+        $path = $this->resolveSourcePath($config['source']);
+        return is_dir($path) && (new \FilesystemIterator($path))->valid();
+    }
+
     private function resolveSourcePath(string $source): string
     {
         if (defined('SITE_ROOT')) {
@@ -242,8 +265,16 @@ class ContentRouter
         foreach ($this->types as $typeName => $config) {
             $repository = $this->getRepository($config);
 
-            // Static index URL (no placeholders)
-            if (isset($config['index_url']) && !str_contains($config['index_url'], '{')) {
+            // Static index URL (no placeholders). Emitted only when the
+            // type's source directory exists and is non-empty -- a site that
+            // inherits a default type it ships no content for (an absent
+            // content/projects or content/areas) must not advertise a dead
+            // index URL in its sitemap. Checked on the filesystem rather
+            // than via getAllItems(), which does not enumerate every
+            // site-local repository (e.g. a custom WorkRepository).
+            if (isset($config['index_url'])
+                && !str_contains($config['index_url'], '{')
+                && $this->sourceHasContent($config)) {
                 $urls[] = [
                     'loc' => $baseUrl . $config['index_url'],
                     'priority' => $config['sitemap']['priority'] ?? '0.5',
@@ -272,8 +303,8 @@ class ContentRouter
                         ?? $config['sitemap']['changefreq']
                         ?? 'weekly',
                     'lastmod' => $item['lastmod']
-                        ?? $item['date']
                         ?? $item['updated']
+                        ?? $item['date']
                         ?? date('Y-m-d'),
                     'type' => $typeName,
                 ];
