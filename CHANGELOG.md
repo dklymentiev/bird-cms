@@ -4,6 +4,19 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 [Keep a Changelog](https://keepachangelog.com/), versioning follows
 [SemVer](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `install-site.sh` now ships a per-site `.gitignore` and initialises a local
+  git repo on every install, so a fresh site is version-ready (free content
+  editing + rollback) out of the box. The `.gitignore` versions site-bespoke
+  content/config/themes and excludes secrets (`.env`), the versioned engine and
+  its entrypoint symlinks, runtime state, host/panel runtime dirs, and heavy
+  media — videos are never versioned; images are covered by host backups.
+  git init is guarded (skipped if git is absent or the target already sits
+  inside a repo) and non-fatal. Installer-only change; engine runtime unchanged.
+
 ## [3.3.4] - 2026-05-18
 
 Engine: repository cache no longer collides when two content types share a

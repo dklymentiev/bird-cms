@@ -218,6 +218,98 @@ EOF
 chmod 644 "$TARGET/.env"
 echo "Wrote: $TARGET/.env (mode 644)"
 
+# Per-site .gitignore — ships with every install so the site is version-ready
+# out of the box (free content editing + rollback). Tracks site-bespoke
+# content/config/themes; excludes secrets, the versioned engine + its entrypoint
+# symlinks, runtime state, host/panel runtime dirs, and heavy media. Videos are
+# NEVER versioned; images are covered by host backups, not git.
+cat > "$TARGET/.gitignore" <<'GITIGNORE'
+# Bird CMS — per-site .gitignore (shipped by install-site.sh).
+# Versions site-bespoke content/config/themes; everything below stays out.
+
+# Secrets
+.env
+.env.local
+.env.*.local
+
+# Versioned engine + entrypoint symlinks (managed by install-site.sh / update.sh;
+# targets live under versions/ and are re-created on install — never version them)
+/engine
+/versions/
+/public/index.php
+/public/admin
+/public/api
+/public/router-static.php
+/public/assets/brand/
+
+# Runtime / generated state
+storage/cache/
+storage/logs/
+storage/backups/
+storage/analytics/visits.db
+storage/analytics/visits.db-*
+storage/admin_auth.json
+storage/trash/
+public/sitemap.xml
+
+# Dependencies
+vendor/
+node_modules/
+
+# Media — heavy binaries, host nightly backup covers these (videos NEVER in git)
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.avi
+*.m4v
+*.ogv
+*.jpg
+*.jpeg
+*.png
+*.gif
+*.webp
+*.avif
+*.bmp
+*.tif
+*.tiff
+*.psd
+*.zip
+*.gz
+*.tar
+
+# Host / panel runtime dirs (e.g. HestiaCP per-domain)
+/logs/
+/stats/
+/document_errors/
+/cgi-bin/
+
+# OS / IDE / tooling junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~
+.idea/
+.vscode/
+*.log
+.phpunit.result.cache
+.engine-backup-*
+.claude/
+GITIGNORE
+echo "Wrote: $TARGET/.gitignore"
+
+# Make the site a local git repo from day one so history/rollback works
+# immediately. Guarded: skip silently if git is unavailable or TARGET already
+# sits inside an existing repo. Non-fatal — never blocks an install.
+if command -v git >/dev/null 2>&1 && ! git -C "$TARGET" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    git -C "$TARGET" init -q
+    git -C "$TARGET" add -A
+    git -C "$TARGET" -c user.name="bird-cms" -c user.email="bird-cms@localhost" \
+        commit -q -m "initial: fresh Bird CMS site (content/config/themes; engine + media excluded)" || true
+    echo "Initialised local git repo at $TARGET (.git)"
+fi
+
 echo ""
 echo "========================================="
 echo -e "${G}Site installed at $TARGET${N}"
