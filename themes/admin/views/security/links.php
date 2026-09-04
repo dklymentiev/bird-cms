@@ -246,6 +246,7 @@ document.getElementById('run-check').addEventListener('click', async function() 
 
     try {
         const formData = new FormData();
+        formData.append('_csrf', <?= json_encode($csrf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
         if (checkImages) formData.append('check_images', '1');
 
         const response = await fetch('/admin/links/check', {method: 'POST', body: formData});

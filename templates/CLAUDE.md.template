@@ -1,6 +1,8 @@
 # {{SITE_NAME}} — Claude Instructions
 
-Site managed by **Bird CMS** (engine at `/srv/src/bird-cms/`).
+Site managed by **Bird CMS** (the engine lives in its own repository; this
+site carries only content and config, plus an `engine/` symlink to the
+installed version).
 Engine docs: `engine/README.md` and `https://github.com/dklymentiev/bird-cms`.
 
 > This file tells Claude (and any AI agent) what is safe to edit on this site,
@@ -39,7 +41,7 @@ public/assets/brand/     # symlinks to engine brand assets
 ```
 
 If you need to change engine behaviour:
-1. Open a PR in `/srv/src/bird-cms/` (the source repo).
+1. Open a PR in the Bird CMS source repository.
 2. Cut a new release.
 3. Run `engine/scripts/update-engine.sh` on this site to pull it in.
 
@@ -54,7 +56,7 @@ overwrite your edit anyway.
 ### Pre-edit (mandatory before non-trivial changes)
 
 ```bash
-cd /srv/sites/{{DOMAIN}}
+cd <site-root>
 engine/scripts/doctor.php --quick       # baseline state — should be green
 git status                              # see what's already uncommitted
 # If git is not initialized:
@@ -85,10 +87,10 @@ docker compose up -d
 docker compose restart
 
 # Pull latest engine release (after `check-update.sh` shows a new version)
-/srv/src/bird-cms/scripts/update-engine.sh /srv/sites/{{DOMAIN}}
+<bird-cms-repo>/scripts/update-engine.sh <site-root>
 
 # Full audit (deep)
-engine/scripts/doctor.php --deep /srv/sites/{{DOMAIN}}
+engine/scripts/doctor.php --deep <site-root>
 
 # Parse access logs into analytics
 docker exec {{CONTAINER}} php /var/www/html/engine/scripts/parse-access-log.php

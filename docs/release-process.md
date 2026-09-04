@@ -8,7 +8,7 @@ something breaks.
 ## TL;DR — happy path (hotfix)
 
 ```bash
-# 1. On the dev trunk (/srv/src/bird-cms):
+# 1. On the dev trunk (/path/to/bird-cms):
 vim public/admin/index.php                       # make the fix
 vim CHANGELOG.md                                 # add ## [3.1.6] — YYYY-MM-DD block
 
@@ -22,8 +22,8 @@ bash scripts/deploy-all.sh 3.1.6
 #    site so PHP-OPcache picks up the new engine.
 
 # 3. Mirror to public GitHub (manual until automated):
-cd /srv/src/bird-cms
-(cd /srv/src/bird-cms && git archive HEAD) | tar xf - -C .
+cd /path/to/bird-cms-public
+(cd /path/to/bird-cms && git archive HEAD) | tar xf - -C .
 rm -rf .gitlab .gitlab-ci.yml             # mandatory — see project memory
 git add -A && git commit -m "release: v3.1.6 — <summary>"
 git tag -a v3.1.6 -m "v3.1.6 — <summary>"
@@ -54,13 +54,10 @@ project. Trunk-based works because the main branch is always shippable.
 The deploy and rollback scripts read two env vars:
 
 ```bash
-export BIRD_SITES="/srv/sites/site-a.example \
-                   /srv/sites/site-c.example \
-                   /srv/sites/klymentiev.com \
-                   /srv/sites/site-b.example \
-                   /srv/sites/landing.example \
-                   /srv/sites/bird-cms.com"
-export BIRD_CANARY="/srv/sites/landing.example"
+export BIRD_SITES="/var/www/example.com \
+                   /var/www/blog.example.com \
+                   /var/www/shop.example.net"
+export BIRD_CANARY="/var/www/blog.example.com"
 ```
 
 Set these once in `~/.bashrc` (or `/etc/environment` if you want them
@@ -169,13 +166,13 @@ without retroactive archaeology.
 
 ## Mirroring to GitHub (manual)
 
-The public mirror at `/srv/src/bird-cms/` (origin
+The public mirror at `/path/to/bird-cms-public/` (origin
 `dklymentiev/bird-cms` on GitHub) is **not** automated yet. After each
 release on GitLab, run:
 
 ```bash
-cd /srv/src/bird-cms
-(cd /srv/src/bird-cms && git archive HEAD) | tar xf - -C .
+cd /path/to/bird-cms-public
+(cd /path/to/bird-cms && git archive HEAD) | tar xf - -C .
 rm -rf .gitlab .gitlab-ci.yml             # MANDATORY — see note below
 git add -A
 git commit -m "release: v3.1.6 — <one-line summary>"
@@ -199,7 +196,7 @@ After a non-trivial release, take 5 minutes to:
 - [ ] Skim site error log: `docker compose logs --tail=50 -f web` on
       one site for a couple minutes.
 - [ ] Verify analytics still writing:
-      `stat -c %y /srv/sites/<site>/storage/analytics/visits.db`
+      `stat -c %y /var/www/<site>/storage/analytics/visits.db`
       — modification time should be recent.
 - [ ] If schema-related: check `storage/data/edits.sqlite` is intact
       and writable.

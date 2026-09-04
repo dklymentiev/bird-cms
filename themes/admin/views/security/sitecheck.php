@@ -94,6 +94,7 @@ document.getElementById('run-scan').addEventListener('click', async function() {
 
     try {
         const formData = new FormData();
+        formData.append('_csrf', <?= json_encode($csrf, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>);
         formData.append('base_url', document.getElementById('base-url').value);
 
         const response = await fetch('/admin/sitecheck/run', {method: 'POST', body: formData});

@@ -15,15 +15,16 @@
 #   BIRD_CANARY  (Optional) Path of the canary site (usually the
 #                least-trafficked or test-only one).
 #
-# Example (current operator):
-#   export BIRD_SITES="/srv/sites/site-a.example \
-#                      /srv/sites/site-c.example \
-#                      /srv/sites/klymentiev.com \
-#                      /srv/sites/site-b.example \
-#                      /srv/sites/landing.example \
-#                      /srv/sites/bird-cms.com"
-#   export BIRD_CANARY="/srv/sites/landing.example"
-#   bash scripts/deploy-all.sh 3.1.6
+# Example:
+#   export BIRD_SITES="/var/www/example.com \
+#                      /var/www/blog.example.com \
+#                      /var/www/shop.example.net"
+#   export BIRD_CANARY="/var/www/blog.example.com"
+#   export BIRD_RELOAD_CMD='systemctl reload php8.3-fpm'   # non-docker sites
+#   bash scripts/deploy-all.sh 3.3.7
+#
+# Pick as canary the site whose breakage costs least: the least-trafficked one,
+# or a staging copy. It is deployed and smoke-tested alone before the rest.
 
 set -euo pipefail
 
@@ -64,6 +65,34 @@ deploy_one() {
             | tail -3) || true
     fi
 }
+
+# A versioned deploy flips the `engine` symlink, so every include path stays
+# byte-identical across the switch: engine/app/Support/Analytics.php before is
+# engine/app/Support/Analytics.php after. OPcache keys on that path, so a
+# worker can keep serving the OLD compiled class next to the NEW file that
+# calls it. On 2026-09-04 this produced a site where a new track-event.php
+# called Analytics::ensureEventsTrigger() and got "undefined method", 500 on
+# every event, while the homepage stayed a healthy 200 and the smoke test
+# said fine.
+#
+# Docker sites are covered by the compose restart above. Sites on a system
+# PHP-FPM pool are not, and nothing here can guess the unit name, so it has to
+# be given. Refusing beats deploying into a half-cached engine.
+check_reload_path() {
+    local unmanaged=0
+    for s in $BIRD_SITES ${BIRD_CANARY:-}; do
+        [ -f "$s/docker-compose.yml" ] || unmanaged=1
+    done
+    if [ "$unmanaged" = "1" ] && [ -z "${BIRD_RELOAD_CMD:-}" ] && $DO_RESTART; then
+        err "At least one site is not docker-managed and BIRD_RELOAD_CMD is unset."
+        err "Nothing would reload PHP-FPM after the symlink switch, and OPcache"
+        err "would serve a mix of the old and new engine. Set it, e.g.:"
+        err "    export BIRD_RELOAD_CMD='systemctl reload php8.3-fpm'"
+        err "or pass --no-restart if you will reload by hand."
+        exit 1
+    fi
+}
+check_reload_path
 
 smoke_one() {
     local site="$1"

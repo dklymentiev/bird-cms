@@ -83,6 +83,27 @@ server {
         try_files $uri $uri/ /index.php?$query_string;
     }
 
+    # Uploads are data, never code.
+    #
+    # `^~` wins over the regex locations below, so nothing under /assets/ can
+    # reach the PHP handler even if a .php file ends up there. This is the
+    # second half of the media-upload fix: the admin now names uploads from
+    # the detected image type, and this makes a file that slips through by
+    # some other route inert rather than executable. Belt and braces on
+    # purpose -- the code fix protects new installs, this protects the ones
+    # that already have something in public/assets.
+    #
+    # Reported privately by Ahmet Eren Yay (https://github.com/ByYay),
+    # 2026-09-04.
+    location ^~ /assets/ {
+        location ~ \.(?:php|phar|phtml|php[0-9]?)$ {
+            return 404;
+        }
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
     location ~ \.php$ {
         try_files $uri =404;
         # php-fpm.conf listens on this unix socket (faster + simpler than TCP)

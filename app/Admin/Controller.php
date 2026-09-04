@@ -70,11 +70,20 @@ abstract class Controller
             throw new \RuntimeException("View not found: {$view}");
         }
 
-        // Default data available in all views
+        // Default data available in all views.
+        //
+        // `csrf` is here rather than in each controller because the opposite
+        // failed: App\Admin\SecurityController rendered six views and passed
+        // no token to any of them, so its forms could not have carried one
+        // even if the handlers had checked. Making the token a property of
+        // rendering rather than of remembering means a new admin page starts
+        // out able to protect itself. A controller that passes its own
+        // `csrf` still wins -- $data is merged last.
         $data = array_merge([
             'auth' => $this->auth,
             'config' => $this->config,
             'currentPath' => $_SERVER['REQUEST_URI'] ?? '/admin',
+            'csrf' => $this->generateCsrf(),
         ], $data);
 
         // Extract data to variables

@@ -16,7 +16,14 @@ declare(strict_types=1);
  * instead of an HTML wizard redirect.
  */
 
-$installLock = dirname(__DIR__, 3) . '/storage/installed.lock';
+// Resolve the site root from the request's SCRIPT_FILENAME, not __DIR__.
+// On the versioned/multi-site layout the engine is a symlink
+// (engine -> versions/X.Y.Z), so __DIR__ resolves into the engine
+// release dir and dirname() lands in versions/X.Y.Z/storage -- never
+// the site's own storage. SCRIPT_FILENAME stays under the unresolved
+// docroot (<site>/public/api/v1/index.php), so depth 4 reaches <site>.
+// Matches the symlink-safe resolution in public/index.php.
+$installLock = dirname($_SERVER['SCRIPT_FILENAME'] ?? __FILE__, 4) . '/storage/installed.lock';
 if (!file_exists($installLock)) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
@@ -45,6 +52,10 @@ require_once dirname(__DIR__, 3) . '/app/Http/Api/ResponseSentException.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/Request.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/ApiKeyStore.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/Authenticator.php';
+// RateLimiter is a thin wrapper around App\Support\RateLimit, which bootstrap
+// does not load (only the API uses rate limiting and the engine has no
+// autoloader), so require it explicitly before the wrapper.
+require_once dirname(__DIR__, 3) . '/app/Support/RateLimit.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/RateLimiter.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/HealthController.php';
 require_once dirname(__DIR__, 3) . '/app/Http/Api/ContentController.php';
@@ -56,6 +67,7 @@ require_once dirname(__DIR__, 3) . '/app/Http/Api/AssetsController.php';
 use App\Http\Api\Router;
 use App\Http\Api\Response;
 use App\Http\Api\Authenticator;
+use App\Http\Api\RateLimiter;
 use App\Http\Api\HealthController;
 use App\Http\Api\ContentController;
 use App\Http\Api\UrlInventoryController;

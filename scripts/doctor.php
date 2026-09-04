@@ -69,7 +69,7 @@ if ($site === null) {
 }
 if ($site === null || !is_dir($site)) {
     fwrite(STDERR, "doctor: cannot resolve site root. Pass it explicitly:\n");
-    fwrite(STDERR, "  php doctor.php /srv/sites/<site>\n");
+    fwrite(STDERR, "  php doctor.php /path/to/site\n");
     exit(2);
 }
 

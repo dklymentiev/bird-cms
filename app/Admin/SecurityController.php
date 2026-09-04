@@ -47,6 +47,12 @@ final class SecurityController extends Controller
     {
         $this->requireAuth();
 
+        if (!$this->validateCsrf()) {
+            $this->flash('error', 'Invalid security token.');
+            $this->redirect('/admin/blacklist');
+            return;
+        }
+
         $ip = $this->post('ip');
         if (!$ip || !filter_var($ip, FILTER_VALIDATE_IP)) {
             $this->flash('error', 'Invalid IP address');
@@ -137,6 +143,12 @@ final class SecurityController extends Controller
     {
         $this->requireAuth();
 
+        if (!$this->validateCsrf()) {
+            $this->flash('error', 'Invalid security token.');
+            $this->redirect('/admin/sandbox');
+            return;
+        }
+
         $id = $this->post('id');
         $verdict = $this->post('verdict'); // 'bot' or 'human'
 
@@ -180,6 +192,12 @@ final class SecurityController extends Controller
     {
         $this->requireAuth();
 
+        if (!$this->validateCsrf()) {
+            $this->flash('error', 'Invalid security token.');
+            $this->redirect('/admin/sandbox');
+            return;
+        }
+
         $db = new \PDO('sqlite:' . $this->dbPath);
         $db->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
 
@@ -207,6 +225,12 @@ final class SecurityController extends Controller
     public function sandboxBlacklist(): void
     {
         $this->requireAuth();
+
+        if (!$this->validateCsrf()) {
+            $this->flash('error', 'Invalid security token.');
+            $this->redirect('/admin/sandbox');
+            return;
+        }
 
         $id = $this->post('id');
         if (!$id) {
@@ -273,6 +297,11 @@ final class SecurityController extends Controller
     {
         $this->requireAuth();
 
+        if (!$this->validateCsrf()) {
+            $this->json(['success' => false, 'error' => 'Invalid security token.'], 400);
+            return;
+        }
+
         $baseUrl = $this->post('base_url', config('site_url'));
 
         if (!filter_var($baseUrl, FILTER_VALIDATE_URL)) {
@@ -323,6 +352,11 @@ final class SecurityController extends Controller
     public function runLinkCheck(): void
     {
         $this->requireAuth();
+
+        if (!$this->validateCsrf()) {
+            $this->json(['success' => false, 'error' => 'Invalid security token.'], 400);
+            return;
+        }
 
         $scriptsPath = defined('SITE_ROOT') ? SITE_ROOT . '/scripts' : dirname(__DIR__, 2) . '/scripts';
         $siteUrl = config('site_url') ?: throw new \RuntimeException('site_url not configured');
@@ -519,6 +553,11 @@ final class SecurityController extends Controller
     public function runPagespeed(): void
     {
         $this->requireAuth();
+
+        if (!$this->validateCsrf()) {
+            $this->json(['success' => false, 'error' => 'Invalid security token.'], 400);
+            return;
+        }
 
         $url = $this->post('url', config('site_url'));
         $strategy = $this->post('strategy', 'desktop');

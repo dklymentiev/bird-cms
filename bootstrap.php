@@ -108,6 +108,7 @@ $config = require SITE_CONFIG_PATH . '/app.php';
 date_default_timezone_set($config['timezone'] ?? 'UTC');
 
 require_once ENGINE_APP_PATH . '/Support/Config.php';
+require_once ENGINE_APP_PATH . '/Support/ClientIp.php';
 require_once ENGINE_APP_PATH . '/Support/helpers.php';
 require_once ENGINE_APP_PATH . '/Support/SchemaGenerator.php';
 require_once ENGINE_APP_PATH . '/helpers/authors.php';
@@ -123,6 +124,7 @@ require_once ENGINE_APP_PATH . '/Support/UrlMeta.php';
 require_once ENGINE_APP_PATH . '/Support/PreviewToken.php';
 require_once ENGINE_APP_PATH . '/Support/HtmlCache.php';
 require_once ENGINE_APP_PATH . '/Support/EditLog.php';
+require_once ENGINE_APP_PATH . '/Support/RateLimit.php';
 require_once ENGINE_APP_PATH . '/Content/FrontMatter.php';
 require_once ENGINE_APP_PATH . '/Content/ContentRepositoryInterface.php';
 require_once ENGINE_APP_PATH . '/Content/AtomicMarkdownWrite.php';

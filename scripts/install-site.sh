@@ -6,7 +6,7 @@
 # by nginx/Apache pointing document root at <target>/public.
 #
 # Usage: ./scripts/install-site.sh <target_path> <domain> [version]
-# Example: ./scripts/install-site.sh /srv/sites/example.com example.com 2.0.0-alpha.1
+# Example: ./scripts/install-site.sh /var/www/example.com example.com 2.0.0-alpha.1
 #
 # Layout produced:
 #   <target>/
@@ -29,7 +29,7 @@ VERSION="${3:-}"
 
 if [ -z "$TARGET" ] || [ -z "$DOMAIN" ]; then
     echo "Usage: $0 <target_path> <domain> [version]" >&2
-    echo "Example: $0 /srv/sites/example.com example.com 2.0.0-alpha.1" >&2
+    echo "Example: $0 /var/www/example.com example.com 2.0.0-alpha.1" >&2
     exit 1
 fi
 
@@ -125,6 +125,17 @@ mkdir -p "$TARGET/themes"
 cp -a "$TARGET/versions/$VERSION/themes/tailwind" "$TARGET/themes/tailwind"
 echo "  themes/tailwind/  copied from engine bundle (site-local from day one)"
 
+# Lead capture proxy: a real, site-local, git-tracked file (NOT a symlink into
+# the versioned engine), so it survives engine upgrades and a site owner can
+# replace it for a different backend. The engine ships no active lead-forwarding
+# code -- this is the only place lead signing lives. Stays dormant (503) until
+# STATIO_* is set in .env (see below); the tailwind theme's partials/lead-form.php
+# posts to it.
+if [ -f "$TARGET/versions/$VERSION/public/lead-proxy.php" ]; then
+    cp -a "$TARGET/versions/$VERSION/public/lead-proxy.php" "$TARGET/public/lead-proxy.php"
+    echo "  public/lead-proxy.php  copied from engine bundle (site-local, replaceable)"
+fi
+
 # Minimal site config — bootstrap requires config/app.php to load Config::boot.
 cat > "$TARGET/config/app.php" <<EOF
 <?php
@@ -207,6 +218,13 @@ ADMIN_ALLOWED_IPS=127.0.0.1
 # Default below covers loopback + Docker private space (where Traefik lives).
 # Do NOT add VPN/client networks here — they are clients, not proxies.
 TRUSTED_PROXIES=127.0.0.1,::1,172.16.0.0/12
+
+# Lead capture (public/lead-proxy.php). Until all three are set the proxy
+# returns 503 and the theme's lead form hides itself -- so a fresh install is
+# inert, not broken. Provision a site in your lead/analytics backend, then fill:
+#   STATIO_SITE_GUID=
+#   STATIO_API_SECRET=
+#   STATIO_LEADS_ENDPOINT=https://statio.click/api/leads
 
 # Bird CMS update URL (set when ready to wire scripts/update.sh).
 # Point this at your fork or the upstream releases page you trust.
@@ -322,7 +340,9 @@ echo "Next steps:"
 echo "  1. Edit $TARGET/.env (set ADMIN_ALLOWED_IPS, ADMIN_USERNAME, ADMIN_PASSWORD_HASH)"
 echo "  2. Edit $TARGET/config/app.php if site_name / theme need changes"
 echo "  3. Configure web server document root to: $TARGET/public"
-echo "  4. Run a smoke request:"
+echo "  4. (Optional) Lead capture: set STATIO_* in .env and include the theme's"
+echo "     partials/lead-form.php where you want a form (posts to /lead-proxy.php)."
+echo "  5. Run a smoke request:"
 echo "     php -S localhost:8888 -t $TARGET/public"
 echo "     curl http://localhost:8888/"
 echo ""

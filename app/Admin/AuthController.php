@@ -58,7 +58,17 @@ final class AuthController extends Controller
      */
     public function showLogout(): void
     {
-        $this->auth->logout();
+        // Deliberately does NOT log out, despite the route it answers.
+        //
+        // A GET that ends the session is logout-CSRF: any page that can make
+        // the browser navigate here signs the admin out, and a SameSite=Lax
+        // cookie is sent on exactly that kind of top-level navigation. Low
+        // impact, but free to remove. The sign-out control in
+        // themes/admin/partials/header.php already POSTs with a token, and
+        // logout() below is the only path that ends a session.
+        //
+        // Raised as a secondary observation by Ahmet Eren Yay
+        // (https://github.com/ByYay) on 2026-09-04.
         $this->redirect('/admin');
     }
 

@@ -14,6 +14,23 @@ final class MediaController extends Controller
     private array $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
     private int $maxFileSize = 10485760; // 10MB
 
+    /**
+     * The extension a stored upload gets, chosen by what the file IS rather
+     * than by what it was called. Keys must stay in step with $allowedTypes.
+     *
+     * The upload validated the detected MIME type but kept the caller's
+     * extension, so a GIF/PHP polyglot named `x.php` was stored as `x.php`
+     * under the document root and the bundled `location ~ \.php$` handler
+     * then executed it. Reported privately by Ahmet Eren Yay
+     * (https://github.com/ByYay) on 2026-09-04.
+     */
+    private const MIME_EXTENSIONS = [
+        'image/jpeg' => 'jpg',
+        'image/png'  => 'png',
+        'image/gif'  => 'gif',
+        'image/webp' => 'webp',
+    ];
+
     public function __construct()
     {
         parent::__construct();
@@ -360,7 +377,7 @@ final class MediaController extends Controller
             return "{$file['name']}: Invalid file type ({$mimeType})";
         }
 
-        $filename = $this->sanitizeFilename($file['name']);
+        $filename = $this->safeMediaFilename($file['name'], $mimeType);
         $targetPath = $targetDir . '/' . $filename;
 
         // Avoid overwriting - add number suffix
@@ -378,6 +395,35 @@ final class MediaController extends Controller
         }
 
         return "{$file['name']}: Failed to save file";
+    }
+
+    /**
+     * The name an upload is stored under: a sanitized base taken from what
+     * the user called it, plus an extension decided by the MIME type the
+     * server itself detected.
+     *
+     * Every dot in the base becomes a hyphen, so `shell.php.gif` cannot come
+     * back as a double extension, and a name that sanitizes away to nothing
+     * (`.php`, `...`) gets a generated one rather than becoming a dotfile.
+     *
+     * @throws \InvalidArgumentException when the MIME type has no mapping,
+     *         which cannot happen after the $allowedTypes check and is a
+     *         programming error if the two lists ever drift apart.
+     */
+    private function safeMediaFilename(string $original, string $mimeType): string
+    {
+        $extension = self::MIME_EXTENSIONS[$mimeType] ?? null;
+        if ($extension === null) {
+            throw new \InvalidArgumentException("No safe extension for MIME type: {$mimeType}");
+        }
+
+        $base = $this->sanitizeFilename((string) pathinfo($original, PATHINFO_FILENAME));
+        $base = trim(str_replace('.', '-', $base), '-');
+        if ($base === '') {
+            $base = 'upload-' . bin2hex(random_bytes(4));
+        }
+
+        return $base . '.' . $extension;
     }
 
     /**

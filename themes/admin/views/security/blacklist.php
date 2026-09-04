@@ -27,6 +27,7 @@ $activeTab = 'blacklist';
                     <p class="text-xs text-slate-500"><?= htmlspecialchars($entry['reason']) ?> &middot; <?= htmlspecialchars($entry['date']) ?></p>
                 </div>
                 <form method="POST" action="/admin/blacklist/unblock" class="inline">
+                    <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="ip" value="<?= htmlspecialchars($entry['ip']) ?>">
                     <button type="submit" class="text-red-400 hover:text-red-300 text-sm">Unblock</button>
                 </form>

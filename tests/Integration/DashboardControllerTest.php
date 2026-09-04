@@ -9,13 +9,13 @@ use PHPUnit\Framework\TestCase;
 use Tests\Support\TestConfig;
 
 /**
- * Integration coverage for the dashboard's static helpers + supporting
- * cards (Site info, Quick links).
+ * Integration coverage for the dashboard's static helpers + the
+ * Quick links card.
  *
  * The Drafts / Scheduled / Recent edits cards introduced in v2 are
  * covered in DashboardV2Test; this file keeps the rc.9-era assertions
  * that still apply: the static formatters (relativeTime, articleStatus)
- * and the supporting Site info / Quick links cards that survived the
+ * and the Quick links card that survived the
  * rewrite unchanged.
  *
  * Same boundary as before: we render the view template directly through
@@ -30,26 +30,6 @@ final class DashboardControllerTest extends TestCase
         TestConfig::reset();
         TestConfig::set('site_url', 'https://example.test');
         TestConfig::set('active_theme', 'tailwind');
-    }
-
-    public function testSiteInfoCardShowsConfiguredValues(): void
-    {
-        $html = $this->renderDashboard([
-            'drafts' => [],
-            'scheduled' => [],
-            'recentEdits' => [],
-            'lastContentUpdate' => null,
-            'flash' => [],
-        ]);
-
-        // Site URL is rendered as a clickable, new-tab-safe link.
-        self::assertMatchesRegularExpression(
-            '#<a [^>]*href="https://example\.test"[^>]*target="_blank"[^>]*rel="noopener"#',
-            $html,
-            'site_url must render as <a target="_blank" rel="noopener" href=...>'
-        );
-        self::assertStringContainsString('https://example.test', $html);
-        self::assertStringContainsString('tailwind', $html);
     }
 
     public function testQuickLinksContainExpectedRoutes(): void

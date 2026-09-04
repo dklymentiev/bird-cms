@@ -18,6 +18,10 @@ namespace App\Support;
  *
  * Required env: ANALYTICS_RETENTION_VISITS (set to 0 = unlimited, otherwise
  * an integer cap enforced by a SQLite AFTER INSERT trigger).
+ *
+ * Optional env: ANALYTICS_RETENTION_EVENTS (default 50000), the same cap for
+ * the `events` table that public/api/track-event.php writes. Optional on
+ * purpose -- see config/analytics.php.
  */
 final class Analytics
 {
@@ -42,6 +46,12 @@ final class Analytics
 
         return self::$config = [
             "retention_visits" => (int) $cfg["retention_visits"],
+            // Defaulted, not required: see config/analytics.php for why an
+            // upgrade must not start demanding a new env var.
+            "retention_events" => array_key_exists("retention_events", $cfg)
+                && $cfg["retention_events"] !== null
+                ? (int) $cfg["retention_events"]
+                : 50000,
         ];
     }
 
@@ -49,6 +59,13 @@ final class Analytics
     public static function retentionVisits(): ?int
     {
         $n = self::config()["retention_visits"];
+        return $n > 0 ? $n : null;
+    }
+
+    /** @return int|null Number of events to keep, or null for unlimited. */
+    public static function retentionEvents(): ?int
+    {
+        $n = self::config()["retention_events"];
         return $n > 0 ? $n : null;
     }
 
@@ -101,6 +118,50 @@ final class Analytics
              WHEN NEW.id > (SELECT MIN(id) FROM visits) + $threshold
              BEGIN
                 DELETE FROM visits WHERE id < NEW.id - $keep;
+             END"
+        );
+    }
+
+    /**
+     * Install or refresh the retention trigger on the events table, written
+     * by the public track-event endpoint. Idempotent, and safe to call on a
+     * connection this class did not open.
+     *
+     * Deliberately swallows a config failure and falls back to the default
+     * cap. retention_visits is a required setting and config() throws without
+     * it; a site that never set it would otherwise see its public tracking
+     * endpoint start answering 500 the moment this cap was introduced. An
+     * uncapped table is the bug being fixed, so the fallback caps rather
+     * than skips.
+     */
+    public static function ensureEventsTrigger(\PDO $db): void
+    {
+        $tableExists = $db->query(
+            "SELECT name FROM sqlite_master WHERE type=\"table\" AND name=\"events\""
+        )->fetchColumn();
+        if (!$tableExists) {
+            return;
+        }
+
+        try {
+            $retention = self::retentionEvents();
+        } catch (\Throwable $e) {
+            $retention = 50000;
+        }
+
+        if ($retention === null) {
+            $db->exec("DROP TRIGGER IF EXISTS cap_events");
+            return;
+        }
+
+        $threshold = $retention + 1000;
+        $keep = $retention;
+        $db->exec("DROP TRIGGER IF EXISTS cap_events");
+        $db->exec(
+            "CREATE TRIGGER cap_events AFTER INSERT ON events
+             WHEN NEW.id > (SELECT MIN(id) FROM events) + $threshold
+             BEGIN
+                DELETE FROM events WHERE id < NEW.id - $keep;
              END"
         );
     }

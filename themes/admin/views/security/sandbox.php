@@ -43,6 +43,7 @@ $humanCount = $stats['human'] ?? 0;
              class="absolute right-0 mt-1 w-56 bg-slate-800 border border-slate-700 shadow-lg z-30">
             <form method="POST" action="/admin/sandbox/bulk-bot"
                   onsubmit="return confirm('Mark all <?= $pendingCount ?> pending IPs as Bot? This cannot be undone in bulk.');">
+                <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                 <button type="submit" class="w-full text-left px-3 py-2 text-sm text-orange-300 hover:bg-slate-700 flex items-center gap-2">
                     <i class="ri-robot-line text-base leading-none"></i>
                     Mark all pending as Bot
@@ -74,16 +75,19 @@ $humanCount = $stats['human'] ?? 0;
                 <td class="px-4 py-2">
                     <?php if ($entry['verdict'] === 'pending'): ?>
                     <form method="POST" action="/admin/sandbox/verdict" class="inline">
+                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $entry['id'] ?>">
                         <input type="hidden" name="verdict" value="bot">
                         <button class="px-2 py-1 bg-orange-100 text-orange-700 rounded text-xs hover:bg-orange-200">Bot</button>
                     </form>
                     <form method="POST" action="/admin/sandbox/verdict" class="inline">
+                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $entry['id'] ?>">
                         <input type="hidden" name="verdict" value="human">
                         <button class="px-2 py-1 bg-blue-100 text-blue-700 rounded text-xs hover:bg-blue-200">Human</button>
                     </form>
                     <form method="POST" action="/admin/sandbox/blacklist" class="inline">
+                        <input type="hidden" name="_csrf" value="<?= htmlspecialchars($csrf, ENT_QUOTES, 'UTF-8') ?>">
                         <input type="hidden" name="id" value="<?= $entry['id'] ?>">
                         <button class="px-2 py-1 bg-red-100 text-red-700 rounded text-xs hover:bg-red-200">Blacklist</button>
                     </form>

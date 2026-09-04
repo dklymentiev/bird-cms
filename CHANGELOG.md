@@ -6,6 +6,140 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 
 ## [Unreleased]
 
+### Fixed
+
+- `scripts/deploy-all.sh` refuses to run when a site is not docker-managed and
+  `BIRD_RELOAD_CMD` is unset. A versioned deploy flips the `engine` symlink, so
+  every include path is byte-identical before and after; OPcache keys on that
+  path and a worker can keep serving the old compiled class beside the new file
+  that calls it. Deploying 3.3.7 to the canary on 2026-09-04 did exactly that:
+  the new `track-event.php` called `Analytics::ensureEventsTrigger()` and got
+  "undefined method", 500 on every event, while the homepage stayed 200 and the
+  smoke test passed. `systemctl reload php8.3-fpm` fixed it in one command. The
+  compose restart already in the script covers docker sites and nothing covered
+  the rest.
+
+## [3.3.7] - 2026-09-04
+
+Security release. Three issues reported privately by **Ahmet Eren Yay**
+(<https://github.com/ByYay>) on 2026-09-04 against 3.3.4, all three still
+present in 3.3.6, plus a fourth route found while fixing them. Upgrading is
+recommended for every site; the first issue needs no credentials at all.
+
+Reports were bounded, cleaned up after themselves, and separated what was
+observed from what was inferred. Thank you.
+
+### Fixed
+
+- **Unauthenticated storage growth via `POST /api/track-event.php`**
+  (CWE-400/770). The endpoint accepted anonymous events and wrote the caller's
+  `meta` object to `storage/analytics/visits.db` with no rate limit, no size
+  ceiling and no retention. The `track` policy of 60 requests per 60 seconds
+  had existed in `config/rate-limit.php` since rate limiting was added and was
+  never called, so 65 requests in about a second were all accepted, and one
+  request could store a quarter of a megabyte. Now: the limit is enforced
+  before the body is read, the body is capped at 16 KiB, stored metadata at
+  4 KiB, every other stored column is bounded, and the `events` table has a
+  retention trigger like the one `visits` already had. Database errors no
+  longer return the driver message to the caller.
+- **Uploads kept the caller's file extension** (CWE-434). `MediaController`
+  validated the detected MIME type and then stored the file under the name it
+  arrived with, so a GIF/PHP polyglot uploaded as `shell.php` was written into
+  `public/assets` and executed by the bundled `location ~ \.php$` handler.
+  The stored extension is now derived from the detected type, dots in the base
+  name are flattened so `x.php.gif` cannot become a double extension, and the
+  shipped Nginx template refuses to hand anything under `/assets/` to PHP-FPM.
+  Reachable only by an authenticated administrator, and the security policy
+  puts admin-uploaded content out of scope, so this is fixed on its merits
+  rather than triaged as in scope.
+- **Missing CSRF validation on every `SecurityController` POST route**
+  (CWE-352): `/admin/blacklist/unblock`, `/admin/sandbox/verdict`,
+  `/admin/sandbox/bulk-bot`, `/admin/sandbox/blacklist`, `/admin/sitecheck/run`,
+  `/admin/links/check`, `/admin/pagespeed/run`. All seven now validate, and the
+  forms and fetch calls that drive them send a token -- the controller had not
+  been passing one to its views at all.
+- **`POST /admin/pages/edit-content` was also unvalidated.** Not in the report;
+  found by the new route-table test. The caller already sent a token and the
+  handler never looked at it.
+- **`GET /admin/logout` ended the session.** Logout-CSRF: a `SameSite=Lax`
+  cookie rides top-level navigation, so any page that could make the browser
+  visit that URL signed the admin out. The GET route no longer logs out; the
+  sign-out control already POSTed with a token.
+
+### Added
+
+- `App\Support\ClientIp` -- trusted-proxy-aware client address resolution,
+  lifted out of `App\Admin\Auth` so public endpoints rate-limit on the same
+  answer the admin lockout uses. A limiter keyed on a raw forwarding header
+  would let one caller be a new client on every request.
+- `ANALYTICS_RETENTION_EVENTS` (default 50000) caps the `events` table.
+  Deliberately optional, unlike `ANALYTICS_RETENTION_VISITS`: requiring a new
+  variable would turn an upgrade into a 500 on every site's tracking endpoint.
+- `tests/Unit/AdminCsrfCoverageTest` reads the admin route table and fails on
+  any POST handler that does not validate CSRF, so the next controller added
+  without one is caught by a test instead of by a reporter.
+- `tests/Unit/MediaUploadFilenameTest` pins the stored-extension rules.
+- `tests/security/track-event-growth.sh` -- the reporter's bounded
+  reproduction, kept as a regression test. Runs against a throwaway copy on
+  loopback; asserts the fixed behaviour, so it fails on an unpatched tree.
+
+## [3.3.6] - 2026-06-29
+
+Lead capture works on fresh installs again. The backend (`/api/leads`) switched
+to HMAC-signed JSON; the engine's bundled forwarder still used the old bearer +
+form contract, so every site silently 401'd. Lead forwarding is now a
+site-level, replaceable concern instead of vendor code baked into the engine.
+
+### Added
+
+- `public/lead-proxy.php` -- a site-level HMAC lead proxy scaffolded into every
+  new site's real `public/` by `install-site.sh` (git-tracked, survives engine
+  upgrades, swappable for another backend). Accepts JSON or form-encoded input,
+  maps to the backend contract, injects consent, derives `source`, routes extra
+  fields to `metadata`, generates a `request_id`, and returns a normalized
+  `{ok, success, lead_id, duplicate, error}`. Resolves `.env` by climbing parent
+  dirs (robust to symlinked docroot layouts). Dormant `503` until provisioned.
+- `themes/tailwind/partials/lead-form.php` -- opt-in, batteries-included lead
+  form (consent checkbox, honeypot, client `request_id`) that posts JSON to
+  `/lead-proxy.php`. Not auto-rendered; include it where you want capture.
+- `install-site.sh` seeds commented `STATIO_SITE_GUID` / `STATIO_API_SECRET` /
+  `STATIO_LEADS_ENDPOINT` placeholders in the generated `.env`.
+
+### Changed
+
+- `public/api/lead.php` retired to a vendor-neutral `501 endpoint_retired` stub
+  that points operators at `/lead-proxy.php`. Removes the Statio bearer client
+  (and its vendor coupling) from the shared open-source engine. Legacy themes
+  posting to `/api/lead.php` now fail loudly and discoverably instead of 401'ing.
+
+## [3.3.5] - 2026-06-13
+
+Engine: REST API v1 now boots on the versioned/multi-site layout (it always
+returned 503 not_installed before); installer ships per-site git versioning.
+
+### Fixed
+
+- `public/api/v1/index.php` resolved the install-lock path via
+  `dirname(__DIR__, 3)`, but `__DIR__` follows the `engine -> versions/X.Y.Z`
+  symlink, so the guard looked for `installed.lock` inside the engine release
+  dir, never the site's own `storage/`. Every API call on a versioned or
+  multi-site deployment returned `503 not_installed` regardless of install
+  state, leaving the public REST API (and its MCP-mirroring CRUD) unreachable
+  since 3.2.0. It now resolves the site root from `$_SERVER['SCRIPT_FILENAME']`
+  (symlink-safe, depth 4), matching `public/index.php`. Bootstrap's own
+  SITE_ROOT walk-up was already correct; only this pre-bootstrap guard was wrong.
+- `public/api/v1/index.php` referenced `RateLimiter` in the auth guard but never
+  imported it (`use App\Http\Api\RateLimiter;` was missing), so every
+  authenticated route fatalled with `Class "RateLimiter" not found` the moment
+  the entry point booted. Latent behind the install-lock 503 above -- the API
+  never ran far enough to reach it. The import was added, along with the
+  missing `require_once` of its underlying `App\Support\RateLimit` -- the engine
+  has no autoloader and bootstrap never loaded that class because only the API
+  path uses rate limiting.
+- `HealthController` read the `VERSION` file from `SITE_ROOT`, but VERSION ships
+  with the engine, not the site, so `/api/v1/health` reported
+  `"version":"unknown"` on the versioned layout. Now reads from `ENGINE_ROOT`.
+
 ### Added
 
 - `install-site.sh` now ships a per-site `.gitignore` and initialises a local

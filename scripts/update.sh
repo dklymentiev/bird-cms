@@ -17,7 +17,7 @@
 # Examples:
 #   ./update.sh /var/www/example.com
 #   ./update.sh /var/www/example.com 2.0.0-alpha.5
-#   ./update.sh /tmp/test --source /srv/src/bird-cms-2.0/releases
+#   ./update.sh /tmp/test --source /path/to/bird-cms/releases
 
 set -euo pipefail
 

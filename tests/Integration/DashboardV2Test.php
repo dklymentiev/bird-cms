@@ -256,7 +256,7 @@ final class DashboardV2Test extends TestCase
     public function testSupportingCardsStayVisibleWhenTopCardsHidden(): void
     {
         // Even when all three top cards are empty (fresh install), the
-        // dashboard must still surface Site info + Quick links so a
+        // dashboard must still surface the Quick links card so a
         // first-time operator has somewhere to click.
         $html = $this->renderDashboard([
             'drafts' => [],
@@ -265,7 +265,6 @@ final class DashboardV2Test extends TestCase
             'lastContentUpdate' => null,
         ]);
 
-        self::assertStringContainsString('Site URL', $html);
         self::assertStringContainsString('Quick links', $html);
         self::assertStringContainsString('href="/admin/articles/new"', $html);
         self::assertStringContainsString('href="/admin/settings/general"', $html);

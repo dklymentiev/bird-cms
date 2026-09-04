@@ -220,7 +220,7 @@ final class PagesController extends Controller
     /**
      * Best-effort category extraction from URL path.
      * Articles: /<cat>/<slug>           -> <cat>
-     * Services (site-c): /<type>/<slug>  -> <type>
+     * Services: /<type>/<slug>       -> <type>
      * Anything else: empty string
      */
     private function extractCategory(string $path, string $source): string
@@ -247,6 +247,15 @@ final class PagesController extends Controller
     public function editContent(): void
     {
         $this->requireAuth();
+
+        // Found by the route-table test, not by the report: this reads rather
+        // than writes, so it is the least of the eight, but the caller in
+        // themes/admin/views/pages/index.php already sends the token and the
+        // handler simply never looked at it.
+        if (!$this->validateCsrf()) {
+            $this->json(['ok' => false, 'error' => 'Invalid security token.'], 400);
+            return;
+        }
 
         $path = trim((string) $this->post('path', ''));
         if ($path === '' || $path[0] !== '/') {

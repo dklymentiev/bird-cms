@@ -18,7 +18,11 @@ final class HealthController
 {
     public function index(): void
     {
-        $versionFile = (defined('SITE_ROOT') ? SITE_ROOT : dirname(__DIR__, 3)) . '/VERSION';
+        // The VERSION file ships with the engine, not the site. On the
+        // versioned layout SITE_ROOT/VERSION does not exist, so read from
+        // ENGINE_ROOT (SITE_ROOT/engine); dirname(__DIR__, 3) is the engine
+        // root too and serves as the pre-bootstrap fallback.
+        $versionFile = (defined('ENGINE_ROOT') ? ENGINE_ROOT : dirname(__DIR__, 3)) . '/VERSION';
         $version = is_file($versionFile) ? trim((string) file_get_contents($versionFile)) : 'unknown';
 
         Response::json([

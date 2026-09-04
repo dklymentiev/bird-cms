@@ -27,7 +27,7 @@ echo "" >&2
 echo "  Single site:" >&2
 echo "    BIRD_BACKUP_DIR=/backup/server-backups/sites \\" >&2
 echo "    bash scripts/update.sh <site-path> <version> \\" >&2
-echo "         --source /srv/src/bird-cms/releases" >&2
+echo "         --source /path/to/bird-cms/releases" >&2
 echo "" >&2
 echo "  All sites (canary + the rest):" >&2
 echo "    export BIRD_SITES='<space-separated paths>'" >&2

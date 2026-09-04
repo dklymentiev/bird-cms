@@ -266,93 +266,14 @@ final class Auth
      *
      * Configure trusted proxies via TRUSTED_PROXIES env (comma-separated IPs
      * and CIDRs). Default: loopback only — fail-secure.
+     *
+     * The logic moved to App\Support\ClientIp so the public endpoints can
+     * rate-limit on the same answer. Two implementations of "who is this"
+     * drift, and the half that drifts is always the one nobody tests.
      */
     public function getClientIp(): string
     {
-        $remoteAddr = $_SERVER['REMOTE_ADDR'] ?? '127.0.0.1';
-
-        if ($this->isTrustedProxy($remoteAddr)) {
-            if (!empty($_SERVER['HTTP_CF_CONNECTING_IP'])) {
-                $ip = filter_var($_SERVER['HTTP_CF_CONNECTING_IP'], FILTER_VALIDATE_IP);
-                if ($ip !== false) {
-                    return $ip;
-                }
-            }
-            if (!empty($_SERVER['HTTP_X_REAL_IP'])) {
-                $ip = filter_var($_SERVER['HTTP_X_REAL_IP'], FILTER_VALIDATE_IP);
-                if ($ip !== false) {
-                    return $ip;
-                }
-            }
-        }
-
-        return $remoteAddr;
-    }
-
-    /**
-     * Whether the given address is a known reverse proxy whose forwarding
-     * headers we are willing to trust. Default = loopback only.
-     */
-    private function isTrustedProxy(string $remoteAddr): bool
-    {
-        foreach ($this->getTrustedProxies() as $entry) {
-            if ($entry === '') {
-                continue;
-            }
-            if (str_contains($entry, '/')) {
-                if (str_contains($entry, ':')) {
-                    if ($this->ipv6InCidr($remoteAddr, $entry)) {
-                        return true;
-                    }
-                } else {
-                    if ($this->ipInCidr($remoteAddr, $entry)) {
-                        return true;
-                    }
-                }
-            } elseif ($remoteAddr === $entry) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Trusted proxy list. Reads TRUSTED_PROXIES from environment
-     * (.env-injected by bootstrap). Falls back to loopback only.
-     */
-    private function getTrustedProxies(): array
-    {
-        $raw = $_ENV['TRUSTED_PROXIES'] ?? getenv('TRUSTED_PROXIES');
-        if ($raw === false || $raw === '') {
-            return ['127.0.0.1', '::1'];
-        }
-        return array_map('trim', explode(',', $raw));
-    }
-
-    /**
-     * IPv6 CIDR membership check (binary compare on inet_pton output).
-     */
-    private function ipv6InCidr(string $ip, string $cidr): bool
-    {
-        [$subnet, $bitsStr] = explode('/', $cidr, 2);
-        $ipBin = @inet_pton($ip);
-        $subnetBin = @inet_pton($subnet);
-        if ($ipBin === false || $subnetBin === false || strlen($ipBin) !== strlen($subnetBin)) {
-            return false;
-        }
-        $bits = (int) $bitsStr;
-        $bytes = intdiv($bits, 8);
-        $remain = $bits % 8;
-        if ($bytes > 0 && substr($ipBin, 0, $bytes) !== substr($subnetBin, 0, $bytes)) {
-            return false;
-        }
-        if ($remain > 0) {
-            $mask = chr((0xff << (8 - $remain)) & 0xff);
-            if ((substr($ipBin, $bytes, 1) & $mask) !== (substr($subnetBin, $bytes, 1) & $mask)) {
-                return false;
-            }
-        }
-        return true;
+        return \App\Support\ClientIp::resolve();
     }
 
     /**

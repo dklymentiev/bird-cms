@@ -29,4 +29,16 @@ return [
     "retention_visits" => $env("ANALYTICS_RETENTION_VISITS") !== null
         ? (int) $env("ANALYTICS_RETENTION_VISITS")
         : null,
+
+    // Number of rows kept in the events table of the same database, written
+    // by public/api/track-event.php. Same trigger mechanism as visits.
+    //
+    // Unlike retention_visits this has a default and is NOT required: the
+    // table predates the cap, so demanding a new env var would turn every
+    // existing site's tracking endpoint into a 500 on upgrade. The events
+    // table went uncapped until 2026-09 and that was the bug -- an
+    // unauthenticated caller could grow the file until the disk ran out.
+    "retention_events" => $env("ANALYTICS_RETENTION_EVENTS") !== null
+        ? (int) $env("ANALYTICS_RETENTION_EVENTS")
+        : 50000,
 ];
