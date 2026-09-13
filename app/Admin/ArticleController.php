@@ -399,7 +399,10 @@ final class ArticleController extends Controller
             return;
         }
 
-        $category = $this->post('category', '');
+        // sanitizePathSegment strips "..", slashes and null bytes: an
+        // unsanitised category would let an authenticated admin write a .md
+        // file outside content/articles/ (CWE-22).
+        $category = $this->sanitizePathSegment($this->post('category', ''));
         $slug = $this->sanitizeSlug($this->post('slug', ''));
 
         if ($category === '' || $slug === '') {
@@ -527,7 +530,9 @@ final class ArticleController extends Controller
             return;
         }
 
-        $newCategory = $this->post('category', $category);
+        // See store(): the target category is used to build the write path
+        // directly, so it must be sanitised against traversal (CWE-22).
+        $newCategory = $this->sanitizePathSegment($this->post('category', $category));
         $newSlug = $this->sanitizeSlug($this->post('slug', $slug));
 
         // Build updated content
@@ -578,6 +583,14 @@ final class ArticleController extends Controller
      */
     private function getArticlePath(string $category, string $slug): ?string
     {
+        // Defence in depth: callers include route handlers that pass the
+        // URL-matched category/slug straight in. Strip traversal here too.
+        $category = $this->sanitizePathSegment($category);
+        $slug = $this->sanitizePathSegment($slug);
+        if ($category === '' || $slug === '') {
+            return null;
+        }
+
         $basePath = dirname(__DIR__, 2) . '/content/articles/' . $category;
 
         // Flat format: content/articles/<cat>/<slug>.md

@@ -88,8 +88,16 @@ final class UrlMetaController
             $v = (string) $payload['template'];
             if ($v === '') {
                 unset($row['template']);
-            } else {
+            } elseif (preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $v) === 1) {
                 $row['template'] = $v;
+            } else {
+                // A template override is only ever a flat view name in the
+                // active theme (e.g. "landing", "wide"). It is later
+                // interpolated into views/<template>.php and require()d at
+                // render time, so an unvalidated value such as
+                // "../../../uploads/x" is a remote code execution vector.
+                // Reject anything with a slash, dot or traversal.
+                Response::error('invalid_template', 'template must be a simple view name ([A-Za-z0-9_-], no slashes or dots).', 400);
             }
         }
 

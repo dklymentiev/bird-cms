@@ -41,7 +41,9 @@ final class AssetsController
         'image/png',
         'image/gif',
         'image/webp',
-        'image/svg+xml',
+        // SVG deliberately excluded: it can carry <script>, and assets are
+        // served same-origin, so an accepted SVG is stored XSS (CWE-79).
+        // The admin MediaController already omits it; the API must match.
         'application/pdf',
     ];
 

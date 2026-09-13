@@ -122,6 +122,16 @@ final class Dispatcher
             if ($override === null) {
                 return $defaultView;
             }
+            // Defence in depth: the override name is interpolated into
+            // views/<override>.php and require()d at render time, so a value
+            // carrying a slash, dot or traversal (e.g. from a hand-edited or
+            // pre-fix url-meta.json) must never reach the filesystem. Only
+            // flat view names are allowed; anything else falls back to the
+            // controller default. UrlMetaController enforces the same rule
+            // on write.
+            if (preg_match('/^[A-Za-z0-9][A-Za-z0-9_-]*$/', $override) !== 1) {
+                return $defaultView;
+            }
             if (!file_exists($themeRef->path('views/' . $override . '.php'))) {
                 return $defaultView;
             }

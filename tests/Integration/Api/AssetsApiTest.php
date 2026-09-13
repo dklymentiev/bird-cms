@@ -88,6 +88,34 @@ final class AssetsApiTest extends TestCase
         }
     }
 
+    public function testUploadRejectsSvg(): void
+    {
+        // SVG can carry <script> and is served same-origin, so it must not
+        // be an accepted upload type (CWE-79). finfo sniffs this as
+        // image/svg+xml, so before the fix it passed the MIME allow-list.
+        $tmp = tempnam(sys_get_temp_dir(), 'svg_');
+        file_put_contents($tmp, '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+        $_FILES['file'] = [
+            'name'     => 'x.svg',
+            'type'     => 'image/svg+xml',
+            'tmp_name' => $tmp,
+            'error'    => UPLOAD_ERR_OK,
+            'size'     => filesize($tmp),
+        ];
+        $_POST['path'] = 'x.svg';
+
+        $this->expectException(ResponseSentException::class);
+        try {
+            (new AssetsController())->upload();
+        } catch (ResponseSentException $e) {
+            self::assertSame(415, $e->status);
+            self::assertSame('unsupported_type', $e->decoded()['error']['code']);
+            self::assertFileDoesNotExist(SITE_ROOT . '/uploads/x.svg');
+            throw $e;
+        }
+    }
+
     public function testUploadRejectsPathTraversal(): void
     {
         $tmp = tempnam(sys_get_temp_dir(), 'evil_');

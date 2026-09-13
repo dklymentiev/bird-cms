@@ -249,7 +249,7 @@ final class Markdown
             function ($matches) {
                 $alt = htmlspecialchars($matches[1], ENT_QUOTES);
                 $src = self::resolveImagePath($matches[2]);
-                return '<img src="' . $src . '" alt="' . $alt . '" />';
+                return '<img src="' . htmlspecialchars(self::safeUrl($src, true), ENT_QUOTES) . '" alt="' . $alt . '" />';
             },
             $text
         );
@@ -268,14 +268,43 @@ final class Markdown
         $patterns = [
             '/\*\*(.+?)\*\*/s' => '<strong>$1</strong>',
             '/\*(.+?)\*/s' => '<em>$1</em>',
-            '/\[([^\]]+)\]\(([^\)]+)\)/' => '<a href="$2">$1</a>',
         ];
 
         foreach ($patterns as $pattern => $replacement) {
             $text = preg_replace($pattern, $replacement, $text);
         }
 
+        // Links last (as before), but the href is now escaped and its
+        // scheme allow-listed. Without this a body author -- including a
+        // lower-trust API write-key holder -- could inject a
+        // javascript:/data: href or break out of the href attribute with a
+        // double quote (stored XSS, CWE-79).
+        $text = preg_replace_callback(
+            '/\[([^\]]+)\]\(([^\)]+)\)/',
+            static fn(array $m): string => '<a href="' . htmlspecialchars(self::safeUrl($m[2]), ENT_QUOTES) . '">' . $m[1] . '</a>',
+            $text
+        ) ?? $text;
+
         return nl2br($text, false);
+    }
+
+    /**
+     * Neutralise a URL used in an href/src attribute: reject script-y
+     * schemes outright and let the caller htmlspecialchars the result so a
+     * quote cannot break out of the quoted attribute. data: is allowed
+     * only for image sources (a data:image is inert in <img>), never for
+     * link hrefs where data:text/html would execute on navigation.
+     */
+    private static function safeUrl(string $url, bool $allowData = false): string
+    {
+        $u = trim($url);
+        $bad = $allowData
+            ? '#^\s*(javascript|vbscript):#i'
+            : '#^\s*(javascript|vbscript|data):#i';
+        if (preg_match($bad, $u) === 1) {
+            return '#';
+        }
+        return $u;
     }
 
     /**

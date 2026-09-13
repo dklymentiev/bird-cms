@@ -19,6 +19,47 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.8] - 2026-09-13
+
+Security release. Four issues found during an internal AI-assisted security
+review of 3.3.7: two coding agents were pointed at the engine and asked to
+audit it blind, with no hint of where to look. Upgrading is recommended for
+every site; the first issue needs no administrator credentials.
+
+### Fixed
+
+- **Per-URL template override could lead to remote code execution**
+  (CWE-22 / CWE-98). `PUT /api/v1/url-meta/<path>` accepted an arbitrary
+  `template` string and stored it; at render time the frontend built
+  `views/<template>.php` and `require`d it after a bare `file_exists()` check,
+  with no restriction to real theme views. A write-scoped API key could set
+  `template` to a traversal such as `../../../uploads/<name>` and, paired with
+  a file it had uploaded, get PHP executed. The template is now validated at
+  both the write boundary (`UrlMetaController`) and the render boundary
+  (`Dispatcher`) against `^[A-Za-z0-9][A-Za-z0-9_-]*$`; anything with a slash,
+  dot or traversal is rejected on write and ignored on render.
+- **Stored XSS in the Markdown renderer** (CWE-79). `Markdown::inline()` wrote
+  a link `href` and an image `src` into HTML attributes without escaping and
+  with no scheme allow-list, so a content author — including a lower-trust API
+  `write` key, not just the admin — could inject a `javascript:` URL or break
+  out of the quoted attribute with a double quote. URLs are now HTML-escaped,
+  and `javascript:`/`vbscript:` (and `data:` for links) are neutralised.
+- **The REST asset upload accepted SVG** (CWE-79). `POST /api/v1/assets/upload`
+  allowed `image/svg+xml`; an SVG served from the site origin can carry
+  `<script>`. SVG is removed from the API allow-list, matching the admin
+  uploader, which already refused it.
+- **Admin article category was not sanitised** (CWE-22). `ArticleController`
+  built content paths straight from the submitted `category`, so an
+  authenticated administrator could write a `.md` file outside
+  `content/articles/`. Category now passes through `sanitizePathSegment` at
+  every write and lookup. Post-authentication and admin-only, so low severity;
+  fixed as defense in depth.
+
+Regression tests cover the RCE, both XSS vectors and the SVG rejection; the
+full suite is green. The findings came from Codex (GPT-6 Astra) and Claude Code
+(Fable) auditing the pre-3.3.7 tree blind, and were confirmed present in 3.3.7
+before fixing.
+
 ## [3.3.7] - 2026-09-04
 
 Security release. Three issues reported privately by **Ahmet Eren Yay**

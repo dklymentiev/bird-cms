@@ -136,6 +136,64 @@ final class UrlInventoryApiTest extends TestCase
         }
     }
 
+    public function testUpdateAcceptsValidTemplate(): void
+    {
+        $c = new UrlMetaController();
+        $this->withJsonBody(['template' => 'landing']);
+        try {
+            $c->update('/blog/with-template');
+        } catch (ResponseSentException $e) {
+            self::assertSame(200, $e->status);
+        }
+
+        \App\Support\UrlMeta::reset();
+        try {
+            (new UrlMetaController())->show('/blog/with-template');
+        } catch (ResponseSentException $e) {
+            self::assertSame('landing', $e->decoded()['template']);
+        }
+    }
+
+    /**
+     * RCE regression: a template override is interpolated into
+     * views/<template>.php and require()d at render time, so a traversal
+     * value must be rejected at the write boundary and never stored.
+     */
+    public function testUpdateRejectsTemplateTraversal(): void
+    {
+        $c = new UrlMetaController();
+        $this->withJsonBody(['template' => '../../../uploads/shell']);
+        try {
+            $c->update('/blog/x');
+            self::fail('update() should have rejected a traversal template.');
+        } catch (ResponseSentException $e) {
+            self::assertSame(400, $e->status);
+            self::assertSame('invalid_template', $e->decoded()['error']['code']);
+        }
+
+        // And nothing was persisted for that path.
+        \App\Support\UrlMeta::reset();
+        try {
+            (new UrlMetaController())->show('/blog/x');
+        } catch (ResponseSentException $e) {
+            self::assertNull($e->decoded()['template']);
+        }
+    }
+
+    public function testUpdateRejectsTemplateWithSlash(): void
+    {
+        $c = new UrlMetaController();
+        $this->withJsonBody(['template' => 'foo/bar']);
+        $this->expectException(ResponseSentException::class);
+        try {
+            $c->update('/blog/x');
+        } catch (ResponseSentException $e) {
+            self::assertSame(400, $e->status);
+            self::assertSame('invalid_template', $e->decoded()['error']['code']);
+            throw $e;
+        }
+    }
+
     /**
      * UrlMetaController reads its body through Request::body(). Tests
      * install the JSON they want the controller to see; tearDown
