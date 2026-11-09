@@ -21,7 +21,7 @@
  */
 ?>
 <style>
-.bird-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:720px;margin:0 auto;
+.bird-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:9999;max-width:960px;margin:0 auto;
   display:none;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 18px;
   background:var(--consent-bg,#fff);color:var(--consent-fg,#111);border:1px solid var(--consent-line,rgba(0,0,0,.12));
   border-radius:var(--consent-radius,14px);box-shadow:0 8px 30px rgba(0,0,0,.12);font:inherit;font-size:14px;line-height:1.45}

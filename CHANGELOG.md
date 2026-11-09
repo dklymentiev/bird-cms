@@ -19,6 +19,12 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.11] - 2026-11-08
+
+### Changed
+
+- Cookie banner is wider on desktop (960px), so the notice fits in two lines.
+
 ## [3.3.10] - 2026-11-08
 
 ### Fixed
