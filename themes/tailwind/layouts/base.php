@@ -220,35 +220,6 @@ $alternateLocales = $meta['alternates'] ?? [];
         ?>
     </div>
 
-    <div
-        id="cookie-consent-banner"
-        class="hidden fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 px-4 py-4 shadow-lg backdrop-blur-sm transition dark:border-slate-700 dark:bg-slate-900/95"
-        role="dialog"
-        aria-label="Cookie consent"
-        aria-live="polite"
-    >
-        <div class="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div class="text-sm text-slate-700 dark:text-slate-200">
-                We use cookies to analyze traffic and improve the site experience. Learn more in our <a class="font-semibold text-brand-600 hover:text-brand-700 dark:text-brand-300" href="/cookies" target="_blank" rel="noopener">cookie policy</a>.
-            </div>
-            <div class="flex flex-col gap-2 sm:flex-row">
-                <button
-                    type="button"
-                    id="cookie-consent-decline"
-                    class="inline-flex items-center justify-center rounded-full border border-slate-300 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:border-slate-400 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:border-slate-600 dark:text-slate-300 dark:hover:border-slate-500 dark:hover:text-slate-100 dark:focus-visible:ring-offset-slate-900"
-                >
-                    Use essential only
-                </button>
-                <button
-                    type="button"
-                    id="cookie-consent-accept"
-                    class="inline-flex items-center justify-center rounded-full bg-brand-600 px-5 py-2 text-sm font-semibold text-white transition hover:bg-brand-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-slate-900"
-                >
-                    Accept all cookies
-                </button>
-            </div>
-        </div>
-    </div>
 
     <!-- Scroll to top button -->
     <button
@@ -541,55 +512,6 @@ $alternateLocales = $meta['alternates'] ?? [];
             handleNewsletterForm('market-pulse-form');
             handleNewsletterForm('modal-newsletter-form');
 
-            <?php $ga = config('tracking.ga_id'); if ($ga): ?>
-            // Cookie consent banner (only wired when a GA property is configured)
-            const cookieBanner = document.getElementById('cookie-consent-banner');
-            const cookieAccept = document.getElementById('cookie-consent-accept');
-            const cookieDecline = document.getElementById('cookie-consent-decline');
-            const consentStorageKey = 'bird_cookie_consent_v1';
-            const analyticsDisableKey = 'ga-disable-<?= htmlspecialchars($ga, ENT_QUOTES) ?>';
-
-            const applyAnalyticsPreference = (value) => {
-                if (value === 'necessary') {
-                    window[analyticsDisableKey] = true;
-                    if (typeof gtag === 'function') {
-                        gtag('consent', 'update', {
-                            analytics_storage: 'denied'
-                        });
-                    }
-                } else if (value === 'all') {
-                    window[analyticsDisableKey] = undefined;
-                    if (typeof gtag === 'function') {
-                        gtag('consent', 'update', {
-                            analytics_storage: 'granted'
-                        });
-                    }
-                }
-            };
-
-            const storedConsent = localStorage.getItem(consentStorageKey);
-            if (!storedConsent && cookieBanner) {
-                cookieBanner.classList.remove('hidden');
-            } else if (storedConsent) {
-                applyAnalyticsPreference(storedConsent);
-            }
-
-            if (cookieAccept) {
-                cookieAccept.addEventListener('click', () => {
-                    localStorage.setItem(consentStorageKey, 'all');
-                    applyAnalyticsPreference('all');
-                    cookieBanner.classList.add('hidden');
-                });
-            }
-
-            if (cookieDecline) {
-                cookieDecline.addEventListener('click', () => {
-                    localStorage.setItem(consentStorageKey, 'necessary');
-                    applyAnalyticsPreference('necessary');
-                    cookieBanner.classList.add('hidden');
-                });
-            }
-            <?php endif; ?>
 
             // Bookmarks functionality
             window.BirdBookmarks = {
@@ -644,5 +566,6 @@ $alternateLocales = $meta['alternates'] ?? [];
     </script>
 
     <?= config('tracking.body_end', '') ?>
+<?= consent_banner() ?>
 </body>
 </html>

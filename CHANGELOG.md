@@ -19,6 +19,20 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.9] - 2026-11-08
+
+### Changed
+
+- Cookie consent is now one engine piece, `consent_banner()`, for every theme. Tags that
+  need consent are written as `<script type="text/plain" data-consent>` (inline) or
+  `<script type="text/plain" data-consent data-src="...">` (external); the browser does not
+  run them until the visitor presses "Accept all cookies". "Use essential only" keeps them
+  off. A site with no marked tags never shows the banner. Any element with
+  `data-consent-open` reopens it (a "Cookie settings" link in the footer).
+  The old banner in the tailwind layout only appeared when `tracking.ga_id` was set and
+  even then let Google load first and set its cookies before the visitor chose; it is
+  removed. The stored choice keeps the same key, `bird_cookie_consent_v1`.
+
 ## [3.3.8] - 2026-09-13
 
 Security release. Four issues found during an internal AI-assisted security

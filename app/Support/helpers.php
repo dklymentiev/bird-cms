@@ -360,3 +360,16 @@ function email_widget(string $location = 'unknown', string $style = 'link', stri
         ),
     };
 }
+
+
+/**
+ * The cookie consent banner and its loader. Echo it right before </body> in every layout.
+ * Tags that need consent are written as <script type="text/plain" data-consent ...>; see
+ * themes/tailwind/partials/consent.php for the contract and why it works this way.
+ */
+function consent_banner(): string
+{
+    ob_start();
+    include ENGINE_THEMES_PATH . '/tailwind/partials/consent.php';
+    return (string) ob_get_clean();
+}
