@@ -32,6 +32,11 @@
 .bird-consent button{font:inherit;font-size:14px;cursor:pointer;padding:8px 16px;border-radius:999px;
   border:1px solid var(--consent-accent,#111);background:transparent;color:var(--consent-fg,#111)}
 .bird-consent button.bc-accept{background:var(--consent-accent,#111);color:var(--consent-on-accent,#fff)}
+/* Phone: the two buttons share the full width of the card, half each, text centred. */
+@media (max-width:600px){
+  .bird-consent .bc-actions{flex:1 1 100%;flex-wrap:nowrap}
+  .bird-consent button{flex:1 1 0;padding:10px 8px;text-align:center;line-height:1.25}
+}
 </style>
 <div class="bird-consent" id="bird-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
   <p>We use advertising cookies (Google Ads) to measure which ads bring visitors. They load only if you accept. <a href="/cookies">Cookie policy</a></p>

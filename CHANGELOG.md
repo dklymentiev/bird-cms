@@ -19,6 +19,13 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.10] - 2026-11-08
+
+### Fixed
+
+- Cookie banner on phones: the two buttons now share the full width of the card,
+  half each, text centred, instead of stacking flush left.
+
 ## [3.3.9] - 2026-11-08
 
 ### Changed
