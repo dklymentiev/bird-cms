@@ -19,6 +19,15 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.12] - 2026-11-15
+
+### Added
+
+- `consent_banner()` takes an optional array of strings (`message`, `policy_label`,
+  `policy_url`, `essential`, `accept`, `label`), so a page in another language can show
+  the cookie banner in that language. Keys left out keep the English text, and a call
+  with no argument renders exactly what 3.3.11 rendered.
+
 ## [3.3.11] - 2026-11-08
 
 ### Changed

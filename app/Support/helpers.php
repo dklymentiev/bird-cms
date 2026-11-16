@@ -366,9 +366,21 @@ function email_widget(string $location = 'unknown', string $style = 'link', stri
  * The cookie consent banner and its loader. Echo it right before </body> in every layout.
  * Tags that need consent are written as <script type="text/plain" data-consent ...>; see
  * themes/tailwind/partials/consent.php for the contract and why it works this way.
+ *
+ * $text replaces any of the visible strings, for a page in another language:
+ *   message, policy_label, policy_url, essential, accept, label (the dialog's aria-label).
+ * Keys left out keep the English default, so consent_banner() with no argument is unchanged.
  */
-function consent_banner(): string
+function consent_banner(array $text = []): string
 {
+    $consentText = $text + [
+        'message'      => 'We use advertising cookies (Google Ads) to measure which ads bring visitors. They load only if you accept.',
+        'policy_label' => 'Cookie policy',
+        'policy_url'   => '/cookies',
+        'essential'    => 'Use essential only',
+        'accept'       => 'Accept all cookies',
+        'label'        => 'Cookie consent',
+    ];
     ob_start();
     include ENGINE_THEMES_PATH . '/tailwind/partials/consent.php';
     return (string) ob_get_clean();

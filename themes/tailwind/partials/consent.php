@@ -38,11 +38,16 @@
   .bird-consent button{flex:1 1 0;padding:10px 8px;text-align:center;line-height:1.25}
 }
 </style>
-<div class="bird-consent" id="bird-consent" role="dialog" aria-live="polite" aria-label="Cookie consent">
-  <p>We use advertising cookies (Google Ads) to measure which ads bring visitors. They load only if you accept. <a href="/cookies">Cookie policy</a></p>
+<?php
+// Strings come from consent_banner($text); the defaults live there. Read with ?? so the partial
+// still renders if something includes it directly without going through the helper.
+$ct = static fn(string $k, string $d): string => htmlspecialchars((string) (($consentText ?? [])[$k] ?? $d), ENT_QUOTES);
+?>
+<div class="bird-consent" id="bird-consent" role="dialog" aria-live="polite" aria-label="<?= $ct('label', 'Cookie consent') ?>">
+  <p><?= $ct('message', 'We use advertising cookies (Google Ads) to measure which ads bring visitors. They load only if you accept.') ?> <a href="<?= $ct('policy_url', '/cookies') ?>"><?= $ct('policy_label', 'Cookie policy') ?></a></p>
   <div class="bc-actions">
-    <button type="button" class="bc-decline" data-consent-choice="necessary">Use essential only</button>
-    <button type="button" class="bc-accept" data-consent-choice="all">Accept all cookies</button>
+    <button type="button" class="bc-decline" data-consent-choice="necessary"><?= $ct('essential', 'Use essential only') ?></button>
+    <button type="button" class="bc-accept" data-consent-choice="all"><?= $ct('accept', 'Accept all cookies') ?></button>
   </div>
 </div>
 <script>
