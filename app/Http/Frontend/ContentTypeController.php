@@ -6,6 +6,7 @@ namespace App\Http\Frontend;
 
 use App\Content\ArticleRepository;
 use App\Content\MetricsRepository;
+use App\Content\Visibility;
 use App\Http\ContentRouter;
 use App\Support\Config;
 use App\Theme\ThemeManager;
@@ -90,6 +91,8 @@ final class ContentTypeController
             $sourcePath = $this->siteRoot . '/' . ltrim($typeConfig['source'] ?? 'content/' . $match['type'], '/');
             $typeRepo   = new $repoClass($sourcePath);
             $items      = method_exists($typeRepo, 'all') ? $typeRepo->all() : [];
+            // Index listings show public items only.
+            $items      = array_values(array_filter($items, static fn(array $i): bool => Visibility::isPublic($i)));
             $this->theme->render($resolve($typeConfig['index_view']), $sharedData + [
                 $match['type'] => $items,
                 'items'        => $items,
@@ -103,11 +106,17 @@ final class ContentTypeController
         // sections need the list, themes that read $project use the
         // singular. Skipping either crashes partials downstream.
         if (!empty($match['item']) && !empty($typeConfig['view'])) {
+            // A draft or not-yet-scheduled item is not public: yield, and the dispatcher
+            // ends in 404 like any unknown URL. A signed preview link for this path opens it.
+            if (!Visibility::isPublic($match['item']) && !Visibility::previewAllowed(trim($uri, '/'))) {
+                return false;
+            }
             $singularKey = rtrim($match['type'], 's');
             $repoClass   = $typeConfig['repository'];
             $sourcePath  = $this->siteRoot . '/' . ltrim($typeConfig['source'] ?? 'content/' . $match['type'], '/');
             $typeRepo    = new $repoClass($sourcePath);
             $allItems    = method_exists($typeRepo, 'all') ? $typeRepo->all() : [];
+            $allItems    = array_values(array_filter($allItems, static fn(array $i): bool => Visibility::isPublic($i)));
             $this->theme->render($resolve($typeConfig['view']), $sharedData + [
                 $singularKey   => $match['item'],
                 $match['type'] => $allItems,

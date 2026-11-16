@@ -290,6 +290,10 @@ class ContentRouter
             }
 
             foreach ($this->getAllItems($repository) as $item) {
+                // Drafts and not-yet-scheduled items stay out of sitemap.xml.
+                if (!\App\Content\Visibility::isPublic($item)) {
+                    continue;
+                }
                 $url = $this->renderFirstMatchingPattern($patterns, $item);
                 if ($url === null) {
                     continue;

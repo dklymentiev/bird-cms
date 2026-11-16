@@ -19,6 +19,25 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
   compose restart already in the script covers docker sites and nothing covered
   the rest.
 
+## [3.3.13] - 2026-11-15
+
+### Fixed
+
+- **Draft pages were public.** The admin offers `status: draft | published | scheduled` for pages
+  and the dashboard counts draft pages, but no public route looked at it: a page saved as a draft
+  was served at its address and listed in sitemap.xml. Pages and items of site-local content types
+  now follow the same rules as articles (new `App\Content\Visibility`): `draft` is hidden, a
+  future `publish_at` / `scheduled_at` / `date` is hidden, `scheduled` without a date is hidden.
+  Hidden means 404, out of index listings and out of sitemap.xml. A signed link
+  `<path>?preview=1&token=...&expires=...` (token = `PreviewToken::sign("<path>", $expires)`, path
+  without slashes at the ends) opens the draft, as it already did for articles.
+
+### Removed
+
+- **`/preview/<slug>`.** It rendered drafts from `worklog/drafts`, which nothing has written since
+  the public release, and every request to it answered 500 on a `FrontMatter::split()` that never
+  existed. Drafts are previewed at their own URL (above).
+
 ## [3.3.12] - 2026-11-15
 
 ### Added

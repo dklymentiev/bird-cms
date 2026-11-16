@@ -13,7 +13,6 @@ namespace App\Support;
  * an expiry timestamp, signed with the site's APP_KEY via HMAC-SHA256.
  *
  * Two routes consume this:
- *   - /preview/<slug>?token=...&expires=...        (drafts in worklog/)
  *   - /<category>/<slug>?preview=1&token=...&expires=...
  *
  * The signing material differs in shape (just-slug vs category/slug) but

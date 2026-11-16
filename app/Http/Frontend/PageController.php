@@ -7,6 +7,7 @@ namespace App\Http\Frontend;
 use App\Content\ArticleRepository;
 use App\Content\MetricsRepository;
 use App\Content\PageRepository;
+use App\Content\Visibility;
 use App\Theme\ThemeManager;
 
 /**
@@ -99,6 +100,11 @@ final class PageController
         }
 
         $page = $this->pages->find($pageSlug);
+        // A draft or not-yet-scheduled page is not public; a signed preview link opens it.
+        // Returning false lets the dispatcher answer 404, exactly as for a page that does not exist.
+        if ($page !== null && !Visibility::isPublic($page) && !Visibility::previewAllowed($pageSlug)) {
+            return false;
+        }
         if ($page !== null) {
             $resolve = $this->templateResolver;
             $this->theme->render($resolve('page'), [

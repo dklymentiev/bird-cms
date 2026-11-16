@@ -11,6 +11,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/Content/ContentRepositoryInterface.php';
+require_once __DIR__ . '/../../app/Content/Visibility.php';
 require_once __DIR__ . '/../../app/Http/ContentRouter.php';
 
 use App\Http\ContentRouter;

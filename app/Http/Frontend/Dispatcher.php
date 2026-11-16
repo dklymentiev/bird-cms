@@ -222,17 +222,9 @@ final class Dispatcher
             return;
         }
 
-        // 8. /preview/<slug> — token-validated draft preview.
-        if (count($segments) === 2 && $segments[0] === 'preview') {
-            (new PreviewController(
-                $this->articles,
-                $this->metrics,
-                $this->theme,
-                $this->categoriesList,
-                $this->siteRoot,
-            ))->handle($segments, $query);
-            return;
-        }
+        // 8. (removed in 3.3.13) /preview/<slug> read drafts from worklog/drafts, which nothing has
+        //    written since the public release, and crashed on a FrontMatter::split() that never
+        //    existed. Drafts are previewed at their own URL with ?preview=1&token=.
 
         // 9. /blog/page/<n> — explicit pagination URL.
         if (count($segments) === 3
