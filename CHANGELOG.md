@@ -6,18 +6,18 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 
 ## [Unreleased]
 
+## [3.3.14] - 2026-12-16
+
 ### Fixed
 
-- `scripts/deploy-all.sh` refuses to run when a site is not docker-managed and
-  `BIRD_RELOAD_CMD` is unset. A versioned deploy flips the `engine` symlink, so
-  every include path is byte-identical before and after; OPcache keys on that
-  path and a worker can keep serving the old compiled class beside the new file
-  that calls it. Deploying 3.3.7 to the canary on 2026-09-04 did exactly that:
-  the new `track-event.php` called `Analytics::ensureEventsTrigger()` and got
-  "undefined method", 500 on every event, while the homepage stayed 200 and the
-  smoke test passed. `systemctl reload php8.3-fpm` fixed it in one command. The
-  compose restart already in the script covers docker sites and nothing covered
-  the rest.
+- **Markdown with Windows line endings lost its tables.** `Markdown::toHtml()` was meant to
+  turn CRLF and CR into LF before parsing, but since the first public release the call held a
+  literal newline and an empty string instead of the `\r\n` and `\r` escapes, so it changed
+  nothing. A file saved with CRLF kept a `\r` at the end of every line: the anchored table-row
+  match failed and the whole table came out as one paragraph of pipes, and list items gained a
+  stray `<br>`. Headings and paragraphs still rendered, which hid the cause. The escapes are
+  restored; `tests/Unit/MarkdownLineEndingsTest.php` checks that CRLF, CR and LF input give the
+  same HTML.
 
 ## [3.3.13] - 2026-11-15
 
@@ -127,6 +127,16 @@ observed from what was inferred. Thank you.
 
 ### Fixed
 
+- `scripts/deploy-all.sh` refuses to run when a site is not docker-managed and
+  `BIRD_RELOAD_CMD` is unset. A versioned deploy flips the `engine` symlink, so
+  every include path is byte-identical before and after; OPcache keys on that
+  path and a worker can keep serving the old compiled class beside the new file
+  that calls it. Deploying 3.3.7 to the canary on 2026-09-04 did exactly that:
+  the new `track-event.php` called `Analytics::ensureEventsTrigger()` and got
+  "undefined method", 500 on every event, while the homepage stayed 200 and the
+  smoke test passed. `systemctl reload php8.3-fpm` fixed it in one command. The
+  compose restart already in the script covers docker sites and nothing covered
+  the rest.
 - **Unauthenticated storage growth via `POST /api/track-event.php`**
   (CWE-400/770). The endpoint accepted anonymous events and wrote the caller's
   `meta` object to `storage/analytics/visits.db` with no rate limit, no size

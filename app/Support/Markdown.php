@@ -11,8 +11,7 @@ final class Markdown
     public static function toHtml(string $markdown, ?string $bundlePath = null): string
     {
         self::$currentBundlePath = $bundlePath;
-        $markdown = str_replace(["
-", ""], "\n", $markdown);
+        $markdown = str_replace(["\r\n", "\r"], "\n", $markdown);
         $lines = explode("\n", $markdown);
         $html = [];
         $buffer = [];
