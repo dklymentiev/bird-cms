@@ -45,7 +45,7 @@ detail URL becomes live. No config edit, no admin click.
 ## Step 1 — install (90 seconds)
 
 ```bash
-curl -fsSL https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.sh | bash
 ```
 
 Wizard, 5 fields, **uncheck** the seed-demo box — I'm replacing

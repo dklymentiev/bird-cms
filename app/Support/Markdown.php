@@ -284,6 +284,17 @@ final class Markdown
             $text
         ) ?? $text;
 
+        // CommonMark autolinks, <https://example.com>. Without this step the
+        // angle brackets reach the browser as an unknown tag and the URL
+        // disappears from the page. Only http(s), and the URL cannot contain
+        // a quote or whitespace, so it stays inside the href attribute.
+        $text = preg_replace_callback(
+            '#<(https?://[^\s<>"]+)>#i',
+            static fn(array $m): string => '<a href="' . htmlspecialchars($m[1], ENT_QUOTES) . '">'
+                . htmlspecialchars($m[1], ENT_QUOTES) . '</a>',
+            $text
+        ) ?? $text;
+
         return nl2br($text, false);
     }
 

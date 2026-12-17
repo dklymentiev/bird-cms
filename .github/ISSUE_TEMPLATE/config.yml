@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/dklymentiev/bird-cms/security/policy
     about: Report security issues privately, not in a public issue. See SECURITY.md.
   - name: Documentation
-    url: https://github.com/dklymentiev/bird-cms/-/tree/main/docs
+    url: https://github.com/dklymentiev/bird-cms/tree/main/docs
     about: Browse docs/install.md, docs/structure.md, and docs/usage.md before opening an issue.

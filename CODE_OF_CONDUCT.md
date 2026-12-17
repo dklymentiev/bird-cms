@@ -17,6 +17,6 @@ separate response timeline.
 
 ## Scope
 
-Applies in any space where this project is represented: the GitLab repository,
+Applies in any space where this project is represented: the GitHub repository,
 issue tracker, merge requests, project chat channels (if any), and one-to-one
 messages where the project is the topic.

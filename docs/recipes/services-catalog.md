@@ -52,7 +52,7 @@ plumbing that gets reused for every site of this shape.
 ## Step 1 — install + seed (90 seconds)
 
 ```bash
-curl -fsSL https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.sh | bash
 ```
 
 Wizard fields, then **uncheck** "Seed demo content" — this site has no

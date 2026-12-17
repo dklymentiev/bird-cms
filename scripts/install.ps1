@@ -1,7 +1,7 @@
 # Bird CMS one-line installer for Windows (PowerShell 5.1+).
 #
 # Usage (default: clones to .\bird-cms, runs on port 8080):
-#   iwr -UseBasicParsing https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.ps1 | iex
+#   iwr -UseBasicParsing https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.ps1 | iex
 #
 # Customize via env vars:
 #   $env:BIRD_CMS_DIR = "mysite"; $env:BIRD_CMS_PORT = "8088"
@@ -108,7 +108,7 @@ if (Get-Command git -ErrorAction SilentlyContinue) {
 } else {
     Warn "git not found. Falling back to zip download."
     $cleanRepo = $Repo -replace '\.git$', ''
-    $zipUrl = "$cleanRepo/-/archive/$Branch/bird-cms-$Branch.zip"
+    $zipUrl = "$cleanRepo/archive/refs/heads/$Branch.zip"
     $tmpZip = [System.IO.Path]::Combine($env:TEMP, "bird-cms-$Branch.zip")
     Invoke-WebRequest -UseBasicParsing -Uri $zipUrl -OutFile $tmpZip
     $parent = Split-Path -Parent $Dir

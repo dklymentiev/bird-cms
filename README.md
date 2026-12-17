@@ -44,13 +44,13 @@
 macOS / Linux:
 
 ```bash
-curl -fsSL https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.sh | bash
 ```
 
 Windows (PowerShell):
 
 ```powershell
-iwr -UseBasicParsing https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.ps1 | iex
+iwr -UseBasicParsing https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.ps1 | iex
 ```
 
 The installer checks Docker, fetches the repo (git clone, falls back to
@@ -217,13 +217,9 @@ Upgrades and rollbacks are a one-command symlink swap. See
 [`docs/install.md`](docs/install.md#production-install).
 
 > **Note on package naming.** The Composer package name is
-> `klymentiev/bird-cms` (author namespace) while the repository lives
-> at `github.com/dklymentiev/bird-cms` (organization namespace). The
-> mismatch is intentional and historical: the package was published
-> under the author handle before the `dklymentiev` org existed, and
-> renaming would break downstream `composer require` users. Use the
-> GitLab URL for `git clone` and the Composer name for dependency
-> declarations.
+> `klymentiev/bird-cms` while the repository lives at
+> `github.com/dklymentiev/bird-cms`. Use the GitHub URL for `git clone`
+> and the Composer name for dependency declarations.
 
 ## Documentation
 

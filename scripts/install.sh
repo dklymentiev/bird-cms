@@ -3,7 +3,7 @@
 # Bird CMS one-line installer for macOS / Linux.
 #
 # Usage (default: clones to ./bird-cms, runs on port 8080):
-#   curl -fsSL https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.sh | bash
 #
 # Customize via env vars:
 #   BIRD_CMS_DIR=mysite     BIRD_CMS_PORT=8088 \
@@ -106,7 +106,7 @@ if command -v git >/dev/null 2>&1; then
     git clone --branch "$BRANCH" --depth 1 "$REPO" "$DIR" >/dev/null
 else
     warn "git not found. Falling back to tarball download."
-    TARBALL="${REPO%.git}/-/archive/${BRANCH}/bird-cms-${BRANCH}.tar.gz"
+    TARBALL="${REPO%.git}/archive/refs/heads/${BRANCH}.tar.gz"
     mkdir -p "$DIR"
     curl -fsSL "$TARBALL" | tar -xz --strip-components=1 -C "$DIR"
 fi

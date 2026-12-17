@@ -2,7 +2,7 @@
 
 Common problems and how to fix them. If your issue is not here and the
 error message is not actionable, open an issue on
-[GitLab](https://github.com/dklymentiev/bird-cms/-/issues) with
+[GitHub](https://github.com/dklymentiev/bird-cms/issues) with
 `cat VERSION`, the install method, and a redacted log snippet.
 
 ## Install
@@ -185,5 +185,5 @@ docker compose exec bird-cms tail -f /var/log/php-fpm.log
 
 - Read the relevant section of [`docs/`](.) -- vision, spec,
   architecture, operations.
-- Search existing issues on [GitLab](https://github.com/dklymentiev/bird-cms/-/issues).
+- Search existing issues on [GitHub](https://github.com/dklymentiev/bird-cms/issues).
 - Open a `[q]` issue with `cat VERSION` and a redacted log snippet.

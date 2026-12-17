@@ -6,6 +6,22 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 
 ## [Unreleased]
 
+## [3.3.16] - 2026-12-17
+### Fixed
+- Markdown autolinks such as `<https://example.com>` render as links. Before, the
+  angle brackets reached the browser as an unknown tag and the URL vanished from the page.
+  Only http and https URLs are turned into links.
+
+- The one-line install commands in the README and the docs, `scripts/install.sh` and
+  `scripts/install.ps1` fetched the engine from a GitLab address that answers 403 to the
+  public, so a fresh install failed at the first step. They, `composer.json`, the issue
+  templates, the admin Settings "Source" link and the Docker image now point at
+  `github.com/dklymentiev/bird-cms`. The no-git tarball fallback in both installers uses
+  the GitHub archive URL.
+
+### Changed
+- An old changelog entry no longer names that GitLab address.
+
 ## [3.3.15] - 2026-12-17
 
 ### Changed
@@ -1819,9 +1835,8 @@ vendor-specific copy from the author's own sites.
   checkmark / cross (matches the project's no-emoji rule).
 - `RELEASES.md` collapsed to a one-screen pointer at `CHANGELOG.md`; the
   duplicated 1.x history (which predates the public OSS line) was removed.
-- `composer.json` `support` URLs point at GitLab; canonical home is
-  `github.com/dklymentiev/bird-cms` — `<org>` placeholders in README,
-  CONTRIBUTING, and RELEASING resolved.
+- `composer.json` `support` URLs point at the canonical repository;
+  `<org>` placeholders in README, CONTRIBUTING, and RELEASING resolved.
 - `RELEASING.md` "Post-release" / "Yanking" steps refer to GitLab Releases
   (the canonical home) instead of GitHub.
 

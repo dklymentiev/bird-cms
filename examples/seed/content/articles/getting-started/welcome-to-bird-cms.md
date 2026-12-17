@@ -37,7 +37,7 @@ The wizard seeded three articles, two pages, three categories, and a few SVG ill
 ## Need a hand?
 
 - Repository - [`github.com/dklymentiev/bird-cms`](https://github.com/dklymentiev/bird-cms)
-- Issues - file in the GitLab tracker
+- Issues - file in the GitHub tracker
 - Documentation - `docs/` in the repo
 
 Welcome aboard.

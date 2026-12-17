@@ -47,7 +47,7 @@ brand-tokens system.
 On the VPS:
 
 ```bash
-curl -fsSL https://github.com/dklymentiev/bird-cms/-/raw/main/scripts/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/dklymentiev/bird-cms/main/scripts/install.sh | bash
 ```
 
 Open `http://<vps-ip>:8080`, fill five fields (site name, admin email,
