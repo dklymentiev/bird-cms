@@ -13,7 +13,7 @@ use Tests\Support\TempContent;
 use Tests\Support\TestConfig;
 
 /**
- * Integration coverage for the dashboard v2 layout (planner #1843).
+ * Integration coverage for the dashboard v2 layout.
  *
  * Same boundary as DashboardControllerTest -- we drive the data the
  * controller would assemble (drafts / scheduled / recent edits), then

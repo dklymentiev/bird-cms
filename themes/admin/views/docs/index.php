@@ -1,6 +1,6 @@
 <?php
 /**
- * Docs viewer body (planner #1844).
+ * Docs viewer body.
  *
  * Back-link sits above a centered surface card so the prose has
  * GitHub-style breathing room rather than washing into the main

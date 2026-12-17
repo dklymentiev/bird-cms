@@ -28,7 +28,7 @@ if ($isFull) {
 $navItems[] = ['path' => '/admin/pages', 'label' => 'Pages', 'icon' => 'link'];
 $navItems[] = ['path' => '/admin/categories', 'label' => 'Categories', 'icon' => 'folder'];
 $navItems[] = ['path' => '/admin/media', 'label' => 'Media', 'icon' => 'photo'];
-// Docs viewer (#1844). Visible in both minimal and full modes -- operators
+// Docs viewer. Visible in both minimal and full modes -- operators
 // reach for project docs more often than per-mode features, and the route
 // is read-only.
 $navItems[] = ['path' => '/admin/docs', 'label' => 'Docs', 'icon' => 'book-open'];

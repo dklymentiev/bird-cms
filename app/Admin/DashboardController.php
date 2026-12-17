@@ -11,7 +11,7 @@ use App\Support\EditLog;
 /**
  * Admin dashboard controller
  *
- * Renders the post-login landing page. Layout (planner #1843):
+ * Renders the post-login landing page. Layout:
  *
  *   1. Drafts -- articles + pages with status=draft (hidden if none).
  *   2. Scheduled -- items with status=scheduled or publish_at > now

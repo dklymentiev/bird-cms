@@ -1,6 +1,6 @@
 <?php
 /**
- * Admin Dashboard View (planner #1843).
+ * Admin Dashboard View.
  *
  * Up to four operational cards in an auto-fit grid:
  *

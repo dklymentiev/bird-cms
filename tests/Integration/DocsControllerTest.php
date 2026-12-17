@@ -9,7 +9,7 @@ use App\Support\Markdown;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Integration coverage for the admin docs viewer (planner #1844).
+ * Integration coverage for the admin docs viewer.
  *
  * We exercise:
  *   - The static path resolver (safeResolve) against the real project

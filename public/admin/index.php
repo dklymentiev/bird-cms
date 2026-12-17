@@ -130,7 +130,7 @@ $router->get('/api-keys/new', ApiKeysController::class, 'create');
 $router->post('/api-keys/create', ApiKeysController::class, 'store');
 $router->post('/api-keys/{hash}/revoke', ApiKeysController::class, 'revoke');
 
-// Docs viewer (planner #1844). Read-only renderer for project markdown so
+// Docs viewer. Read-only renderer for project markdown so
 // operators don't need to git clone or browse GitLab. The /asset route is
 // kept narrowly scoped: docs/ subtree only, extension whitelist enforced
 // inside the controller.

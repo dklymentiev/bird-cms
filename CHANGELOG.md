@@ -6,6 +6,14 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 
 ## [Unreleased]
 
+## [3.3.15] - 2026-12-17
+
+### Changed
+
+- Comments, tests and older changelog entries no longer carry internal tracker numbers or the
+  names of the sites the maintainers run. A test fixture that used a real project name now uses
+  `demo-bundle`. No code path changed.
+
 ## [3.3.14] - 2026-12-16
 
 ### Fixed
@@ -388,8 +396,8 @@ README. No engine code changes.
 
 ## [3.2.0] - 2026-05-14
 
-Finish the two-level article URL grammar the router scaffolded back in
-#1720. Articles can now physically live at
+Finish the two-level article URL grammar the router already scaffolded.
+Articles can now physically live at
 `content/articles/<category>/<subcategory>/<slug>/index.md` and be served
 at `/<category>/<subcategory>/<slug>`. Flat layout
 (`content/articles/<category>/<slug>.md` → `/<category>/<slug>`) is
@@ -422,7 +430,7 @@ unchanged; the new behaviour is purely additive.
 - `config/content.php`: `articles.url` pattern is now
   `/{category}/{subcategory?}/{slug}` (was `/{category}/{slug}`). The
   `{subcategory?}` optional placeholder was already supported by
-  `ContentRouter` (#1720) -- this just opts articles into using it.
+  `ContentRouter` -- this just opts articles into using it.
 - `ArticleRepository::buildUrl()` accepts `?string $subcategory = null`
   as a third parameter and inserts the segment when non-null.
 
@@ -471,14 +479,13 @@ Retire dead deploy path; doctor v1.1 surfaces retired-feature drift.
 ### Validator findings on remaining "fat" sites
 
 After running v1.1 doctor across all six prod sites:
-- klymentiev.com: section 6 clean (Agent #2 quarantined those dirs in
-  Task #1858, 2026-05-13).
-- site-c.example, site-b.example, site-a.example: still carrying
+- One site: section 6 clean (its leftover dirs were quarantined on
+  2026-05-13).
+- Three sites: still carrying
   `monitoring/` (616K-856K) and `content-optimization/` (32K-740K)
   plus alpha-era `docs/` orphans. WARN level — no impact on uptime,
   but a clear quarantine target for site-specific hygiene work.
-- landing.example, bird-cms.com: clean (predate the retired
-  features).
+- Two sites: clean (predate the retired features).
 
 ## [3.1.9] - 2026-05-13
 
@@ -507,16 +514,16 @@ parser hardening that surfaced while building it.
 
 ### Validator findings on existing 6 prod sites (baseline)
 
-- site-a / klymentiev / site-b.example / site-c:
+- Four sites:
   `public/index.php` is a real file, not a symlink. WARN-level drift —
   engine updates do NOT auto-propagate to that entrypoint. Re-symlink
   to `../engine/public/index.php` to fix.
-- klymentiev: orphan `content/articles/resources/` not in categories.php.
-- site-c: 13 categories registered in `config/categories.php` have
+- One site: orphan `content/articles/resources/` not in categories.php.
+- One site: 13 categories registered in `config/categories.php` have
   no matching `content/articles/<slug>/` dir — content lives under
   `content/services/`, `content/content/` instead. Site-specific layout
   drift; not engine-breakage.
-- landing.example, bird-cms.com: landing-only sites, no
+- Two landing-only sites: no
   `config/categories.php` (expected).
 
 ### Notes
@@ -542,7 +549,7 @@ Hotfix: quoted list-items with embedded `: ` no longer corrupt on parse.
   encoded this content correctly, but READ-side parsing lost the shape
   on the next save. New guard via `isQuotedListItem` skips the colon-as-
   map interpretation when the value is wrapped in matching `"..."` or
-  `'...'` quotes. Found by site-b.example services migration round-trip
+  `'...'` quotes. Found by a services migration round-trip
   test (4 of 7 services were silently corrupting paragraph arrays).
 
 ### Added
@@ -556,8 +563,8 @@ Hotfix: quoted list-items with embedded `: ` no longer corrupt on parse.
 Sites already on v3.1.7 inherit the fix via the engine symlink swap.
 This bug never corrupted existing YAML files: parsing was wrong on
 v3.1.7, but until a SAVE round-trip went through the admin path the
-file on disk was untouched. After this fix, site-b.example services
-migration (Task #1855) is safe to complete.
+file on disk was untouched. After this fix, a services migration
+of that kind is safe to complete.
 
 ## [3.1.7] - 2026-05-13
 
@@ -591,8 +598,7 @@ installer template.
   renders the sub-list at one extra indent so the parser can disambiguate.
 - `Admin\Controller::enforceIpRestriction` now resolves the themed 404
   view via `config('themes_path')` rather than `dirname(__DIR__, 2)`.
-  Sites whose theme lives under `<site>/themes/<name>/` (site-c,
-  klymentiev, site-b.example, site-a) now serve their stylised 404
+  Sites whose theme lives under `<site>/themes/<name>/` now serve their stylised 404
   page to unauthorized admin visitors instead of a giveaway plain-text
   "404 Not Found".
 
@@ -650,7 +656,7 @@ Hotfix: close silent-data-loss on nested fields in article meta.yaml.
   is a one-line parser swap in `ArticleRepository::parseMetaYaml`; no
   schema change, no admin contract change, no client-visible API change.
 
-  Found by the site-b.example maintainer while testing whether services
+  Found by a site maintainer while testing whether services
   authored as a category inside `content/articles/services/` could
   carry nested block arrays. They couldn't — same root cause.
 
@@ -677,7 +683,7 @@ Tooling and docs cleanup; no engine behaviour change.
 - Renamed `tests/legacy/` → `tests/standalone/`. The three files in there
   (`ContentRouterTest`, `RateLimitTest`, `SchemaLayerTest`) are the only
   coverage for `App\Http\ContentRouter`, `App\Support\RateLimit`, and
-  the AEO/Schema layer (#1706) — `tests/Unit/` covers none of them. The
+  the AEO/Schema layer — `tests/Unit/` covers none of them. The
   "legacy" label was misleading; they're intentional standalone tests
   following the shell smoke-test convention, not deletable tech debt.
 - Documented in `bootstrap.php` why the `legacy-secret-key-change-me`
@@ -863,7 +869,7 @@ most of the Bird-vs-Hugo gap for read-heavy content sites.
 
 ### Notes
 
-- This is stage 2 of the perf track (#1840). Stage 1 (rc.5) cached the
+- This is stage 2 of the perf track. Stage 1 (rc.5) cached the
   meta-array layer (`ContentCache` trait). Stage 3 would extend this to
   serve straight from nginx without entering PHP at all; not in rc.8.
 - `.env.example` also gained the missing `CONTENT_CACHE=false` line

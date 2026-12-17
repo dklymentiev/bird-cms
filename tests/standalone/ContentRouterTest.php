@@ -2,7 +2,7 @@
 /**
  * Standalone test for App\Http\ContentRouter URL pattern grammar.
  *
- * Specifically covers the optional-placeholder syntax `{name?}` added in #1720.
+ * Specifically covers the optional-placeholder syntax `{name?}`.
  * Run:
  *
  *   php tests/standalone/ContentRouterTest.php

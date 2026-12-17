@@ -74,16 +74,16 @@ final class ProjectRepositoryTest extends TestCase
     public function testBundleFormatLoads(): void
     {
         // Hand-craft bundle: <slug>/index.md with frontmatter.
-        $bundleDir = $this->projectsDir . '/screenbox';
+        $bundleDir = $this->projectsDir . '/demo-bundle';
         mkdir($bundleDir, 0755, true);
         file_put_contents(
             $bundleDir . '/index.md',
-            "---\ntitle: Screenbox\n---\nbundle body\n"
+            "---\ntitle: Demo Bundle\n---\nbundle body\n"
         );
 
-        $found = $this->repo->find('screenbox');
+        $found = $this->repo->find('demo-bundle');
         self::assertNotNull($found);
-        self::assertSame('Screenbox', $found['title']);
+        self::assertSame('Demo Bundle', $found['title']);
         self::assertStringContainsString('bundle body', $found['content']);
     }
 }

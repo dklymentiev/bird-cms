@@ -7,7 +7,7 @@ namespace App\Admin;
 use App\Support\Markdown;
 
 /**
- * Read-only documentation viewer (planner #1844).
+ * Read-only documentation viewer.
  *
  * Renders project markdown docs inside the admin panel so operators don't
  * have to git clone the repo or browse GitLab. Two-column layout: grouped

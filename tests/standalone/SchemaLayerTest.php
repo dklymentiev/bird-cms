@@ -1,6 +1,6 @@
 <?php
 /**
- * Standalone tests for the AEO/Schema layer changes from #1706.
+ * Standalone tests for the AEO/Schema layer changes.
  *
  *   php tests/standalone/SchemaLayerTest.php
  */
