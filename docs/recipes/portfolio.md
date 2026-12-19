@@ -153,7 +153,7 @@ The brief:
 >
 > current: bird-cms, screenbox, rein, mesh, doci, agent-memory
 > past: statio, scaffolding-crm, craft-distillery-erp,
-> entis, smart-node, typus
+> smart-node, and a few more
 >
 > For each, write `content/projects/<slug>.md` with:
 > - frontmatter: slug, title, description (160-180 chars), url (live
