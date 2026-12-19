@@ -5,6 +5,8 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Newsletter signups store a shortened IP address (IPv4 /24, IPv6 /48) instead of the full one.
 
 ## [3.3.16] - 2026-12-17
 ### Fixed

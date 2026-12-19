@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Newsletter;
 
+use App\Support\ClientIp;
+
 final class FileSubscriberRepository
 {
     private const MAX_SUBSCRIBERS = 5000;
@@ -83,7 +85,7 @@ final class FileSubscriberRepository
             $data[$email] = [
                 'email' => $email,
                 'subscribed_at' => date('Y-m-d H:i:s'),
-                'ip_address' => $ipAddress,
+                'ip_address' => ClientIp::shorten($ipAddress),
                 'user_agent' => $userAgent,
                 'status' => 'active',
                 'unsubscribe_token' => bin2hex(random_bytes(16)),

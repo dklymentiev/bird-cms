@@ -96,7 +96,7 @@ try {
                     'newsletter_subscribe',
                     $_SERVER['HTTP_REFERER'] ?? '',
                     $_COOKIE['_cg_sid'] ?? bin2hex(random_bytes(8)),
-                    $ipAddress,
+                    \App\Support\ClientIp::shorten($ipAddress),
                     $userAgent,
                     $_SERVER['HTTP_REFERER'] ?? '',
                     json_encode(['email_domain' => substr($email, strpos($email, '@') + 1)]),

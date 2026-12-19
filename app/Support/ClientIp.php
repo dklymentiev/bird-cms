@@ -48,6 +48,23 @@ final class ClientIp
     }
 
     /**
+     * The address with its host part zeroed, for anything that is stored: the
+     * rough origin is enough there, the exact address identifies a person.
+     * IPv4 keeps /24, IPv6 /48. Null when the input is not an address.
+     */
+    public static function shorten(?string $ip): ?string
+    {
+        if ($ip === null || filter_var($ip, FILTER_VALIDATE_IP) === false) {
+            return null;
+        }
+
+        $bytes = inet_pton($ip);
+        $keep = strlen($bytes) === 4 ? 3 : 6;
+
+        return inet_ntop(str_pad(substr($bytes, 0, $keep), strlen($bytes), "\0"));
+    }
+
+    /**
      * A non-empty key for the rate limiter, never the empty string: an empty
      * client key collapses every caller into one bucket, which reads as an
      * aggressive limit rather than as the misconfiguration it is.
