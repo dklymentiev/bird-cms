@@ -176,7 +176,8 @@ try {
     // Get client info. The IP is resolved the same way the admin lockout
     // resolves it, so a forwarding header is believed only from a trusted
     // proxy and the stored value is not simply whatever the caller sent.
-    $ip = ClientIp::resolve();
+    // Only a shortened address is stored.
+    $ip = ClientIp::shorten(ClientIp::resolve()) ?? '';
     $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
     $referer = $_SERVER['HTTP_REFERER'] ?? '';
 

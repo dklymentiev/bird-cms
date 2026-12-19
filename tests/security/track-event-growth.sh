@@ -118,6 +118,13 @@ if ! accepted; then
     exit 2
 fi
 
+# The server is called over loopback, so a shortened address is 127.0.0.0.
+stored_ip=$(php -r '
+$db = new PDO("sqlite:" . $argv[1]);
+echo $db->query("SELECT ip FROM events ORDER BY id LIMIT 1")->fetchColumn();
+' "$DB" 2>/dev/null)
+check "the stored address is shortened" "127.0.0.0" "$stored_ip"
+
 # --------------------------------------------- 2. oversized metadata value
 # Before the burst, on purpose. Run after it and the rate limiter answers
 # first, the assertion passes on a 429, and it proves nothing about size --
