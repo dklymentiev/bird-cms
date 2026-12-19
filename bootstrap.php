@@ -87,11 +87,13 @@ error_reporting($debug ? E_ALL : (E_ALL & ~E_DEPRECATED & ~E_STRICT));
 // APP_KEY signs HMAC preview tokens; a default value lets attackers forge them.
 // Generate per-site with: php -r 'echo bin2hex(random_bytes(32));'
 //
-// The 'legacy-secret-key-change-me' sentinel is intentional: this project
-// was previously called site-a, and any installation that still carries
-// that legacy default must be refused. Do not remove on cleanup passes.
+// Old installs may still carry the placeholder key the engine shipped with before
+// its rename. It is compared by SHA-256 so the old project name stays out of the
+// source; such installs must be refused. Do not remove on cleanup passes.
 $appKey = $_ENV['APP_KEY'] ?? '';
-if (in_array($appKey, ['', 'change-this-in-production', 'legacy-secret-key-change-me'], true)) {
+$legacyPlaceholder = '0b3af749abbc4c1def2222c0c84f4e4d2eb858fb689503ab59ec24a944b152a4';
+if (in_array($appKey, ['', 'change-this-in-production'], true)
+    || hash('sha256', $appKey) === $legacyPlaceholder) {
     throw new \RuntimeException(
         'APP_KEY is missing or set to a known-insecure default in ' . $envFile
         . '. Generate a random value: php -r \'echo bin2hex(random_bytes(32));\''

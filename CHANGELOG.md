@@ -702,7 +702,7 @@ Tooling and docs cleanup; no engine behaviour change.
   the AEO/Schema layer — `tests/Unit/` covers none of them. The
   "legacy" label was misleading; they're intentional standalone tests
   following the shell smoke-test convention, not deletable tech debt.
-- Documented in `bootstrap.php` why the `legacy-secret-key-change-me`
+- Documented in `bootstrap.php` why the legacy placeholder key
   sentinel is intentional in the APP_KEY refuse-list (project was
   previously named site-a; the sentinel catches old installs that
   carried that default).
