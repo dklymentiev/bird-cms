@@ -5,6 +5,8 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 [SemVer](https://semver.org/).
 
 ## [Unreleased]
+
+## [3.3.17] - 2026-12-24
 ### Added
 - Source line on copied text: with `'copy_source' => true` in `config/app.php`, a copied passage
   of 200 characters or more ends with "Source: <site name>, <page address>". Off by default;
