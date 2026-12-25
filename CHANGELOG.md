@@ -5,6 +5,12 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 [SemVer](https://semver.org/).
 
 ## [Unreleased]
+### Added
+- Source line on copied text: with `'copy_source' => true` in `config/app.php`, a copied passage
+  of 200 characters or more ends with "Source: <site name>, <page address>". Off by default;
+  short pieces, code, tables and form fields are copied unchanged, and nothing is tracked. Custom
+  themes echo `copy_source()` before `</body>`. See `docs/theming.md`.
+
 ### Changed
 - Newsletter signups and click events store a shortened IP address (IPv4 /24, IPv6 /48) instead of the full one.
 

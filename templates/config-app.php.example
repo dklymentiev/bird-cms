@@ -33,6 +33,10 @@ return [
         'title_separator'  => $env('SEO_TITLE_SEPARATOR') ?? '—',
     ],
 
+    // Add "Source: <site name>, <page address>" to long copied passages.
+    // Off by default; see "Source line on copied text" in docs/theming.md.
+    'copy_source' => false,
+
     'logs' => [
         // Read by SecurityController::blacklist() to render the auto-blacklist
         // run history. The cron entry in docker/php/crontab writes here

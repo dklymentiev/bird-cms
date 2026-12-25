@@ -174,6 +174,42 @@ If a partial doesn't exist, the call silently no-ops (vs. `render`
 which throws). This makes partials an opt-in extension point - your
 custom theme can omit a partial and the engine won't complain.
 
+## Source line on copied text
+
+When someone copies a long passage from your site, Bird can add one line to
+the end of it:
+
+```
+Source: My Site, https://example.com/blog/my-post
+```
+
+It is off by default. Turn it on in `config/app.php`:
+
+```php
+'copy_source' => true,
+```
+
+The default theme needs nothing else. In your own theme, echo the helper
+right before `</body>`:
+
+```php
+<?= copy_source() ?>
+```
+
+For a page in another language pass the label: `copy_source('Quelle')`.
+
+What it does and does not touch:
+
+- Only passages of 200 characters and more. Short pieces are copied as they are.
+- Not when the selection lies inside code, a table or a form field. Add
+  `data-no-copy-source` to any other element to leave it out too.
+- The address is the page's canonical URL, without tracking parameters. In an
+  editor it is a real link; in a chat it is plain text.
+- The line is visible and easy to delete. Nothing is counted or sent anywhere.
+
+It helps honest readers credit you. It does not stop scrapers, which never
+use the clipboard.
+
 ## Theme assets
 
 Bird has two conventions for static files:

@@ -385,3 +385,20 @@ function consent_banner(array $text = []): string
     include ENGINE_THEMES_PATH . '/tailwind/partials/consent.php';
     return (string) ob_get_clean();
 }
+
+/**
+ * "Source: My Site, <page address>" at the end of a long copied passage. Echo it right before
+ * </body>. Prints nothing until the site sets 'copy_source' => true in config/app.php; the rules
+ * are in themes/tailwind/partials/copy-source.php.
+ *
+ * $label is the word in front of the site name, for a page in another language.
+ */
+function copy_source(string $label = 'Source'): string
+{
+    if (!config('copy_source', false)) {
+        return '';
+    }
+    ob_start();
+    include ENGINE_THEMES_PATH . '/tailwind/partials/copy-source.php';
+    return (string) ob_get_clean();
+}

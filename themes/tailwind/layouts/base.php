@@ -567,5 +567,6 @@ $alternateLocales = $meta['alternates'] ?? [];
 
     <?= config('tracking.body_end', '') ?>
 <?= consent_banner() ?>
+<?= copy_source() ?>
 </body>
 </html>
