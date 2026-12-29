@@ -59,6 +59,24 @@ final class AuthTest extends TestCase
         TempContent::cleanup();
     }
 
+    /**
+     * After an engine update the engine directory has no storage/ and may be read-only: the
+     * login-attempts file belongs to the site, or the whole admin panel answers 500.
+     *
+     * @runInSeparateProcess
+     * @preserveGlobalState disabled
+     */
+    public function testAttemptsAreKeptInTheStorageOfTheSite(): void
+    {
+        define('SITE_STORAGE_PATH', $this->tmpDir . '/site-storage');
+        $auth = new Auth();
+        $auth->attempt('admin', 'wrong');
+
+        $file = SITE_STORAGE_PATH . '/admin_auth.json';
+        self::assertFileExists($file);
+        self::assertArrayHasKey('127.0.0.1', json_decode((string) file_get_contents($file), true)['attempts']);
+    }
+
     public function testLoginAttemptWithGoodCredentialsSucceeds(): void
     {
         $auth = $this->makeAuth();

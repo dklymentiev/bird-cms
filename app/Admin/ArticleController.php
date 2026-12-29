@@ -353,7 +353,7 @@ final class ArticleController extends Controller
         }
 
         // Move to trash instead of permanent delete
-        $trashDir = dirname(__DIR__, 2) . '/storage/trash';
+        $trashDir = (defined('SITE_STORAGE_PATH') ? SITE_STORAGE_PATH : dirname(__DIR__, 2) . '/storage') . '/trash';
         if (!is_dir($trashDir)) {
             mkdir($trashDir, 0755, true);
         }

@@ -15,7 +15,9 @@ final class Auth
     public function __construct()
     {
         $this->config = \App\Support\Config::load('admin');
-        $this->storageFile = dirname(__DIR__, 2) . '/storage/admin_auth.json';
+        // The site's own storage: the engine directory is replaced on update and may be read-only.
+        $storage = defined('SITE_STORAGE_PATH') ? SITE_STORAGE_PATH : dirname(__DIR__, 2) . '/storage';
+        $this->storageFile = $storage . '/admin_auth.json';
         $this->ensureStorageExists();
         $this->startSession();
     }

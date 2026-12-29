@@ -6,6 +6,12 @@ All notable changes to Bird CMS are documented here. Format is loosely based on
 
 ## [Unreleased]
 
+## [3.3.18] - 2026-12-29
+
+### Fixed
+- The admin panel answered 500 after an engine update when the engine directory was not writable: the
+  login-attempts file and the article trash are kept in the storage of the site, not of the engine.
+
 ## [3.3.17] - 2026-12-24
 ### Added
 - Source line on copied text: with `'copy_source' => true` in `config/app.php`, a copied passage
